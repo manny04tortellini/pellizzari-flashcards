@@ -31,7 +31,10 @@ h1 em{font-style:italic;font-weight:300}
 .lvrow b{font:400 24px/1.15 var(--serif);letter-spacing:-.02em}
 .xp{height:8px;border-radius:999px;background:var(--sage);margin:12px 0 10px;overflow:hidden}
 .xp i{display:block;height:100%;background:var(--lime);border-radius:999px;transition:width .5s}
-.lvsub{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.lvsub{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--mut)}
+.reset{margin-left:auto;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.1em;cursor:pointer}
+.reset:hover{color:var(--ink);border-color:var(--ink)}
+.reset.armed{color:var(--hot);border-color:var(--hot)}
 @media(max-width:680px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
 .tabs{display:flex;gap:4px 22px;padding-top:20px;flex-wrap:wrap}
 .tab{min-height:44px;padding:0 2px;border:0;border-bottom:1.5px solid transparent;background:none;color:var(--mut);font:400 16px var(--sans);cursor:pointer}
@@ -108,7 +111,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
 th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
 th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
 #allsec{padding-bottom:64px}
-#allsec>h2,#allsec>.cap,#allsec>.acts{padding-left:clamp(4px,2vw,10px)}
+#allsec>h2,#allsec>.cap{padding-left:clamp(4px,2vw,10px)}
 #allsec h2{font:400 32px/1.15 var(--serif);letter-spacing:-.03em;margin:0 0 6px}
 #all{display:grid;gap:14px;margin-top:22px}
 .grp{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px clamp(16px,4vw,28px) 6px}
@@ -153,7 +156,7 @@ input[type=range]{width:100%;max-width:580px;min-height:44px;accent-color:#43672
     <div>
       <div class="lvrow"><span id="lvnum">Level 1</span><b id="lvname">Raw austenite</b></div>
       <div class="xp"><i id="xpbar" style="width:0"></i></div>
-      <div class="lvsub"><span id="xpt">0 / 100 XP</span><span id="best">Best streak 0</span><span id="known">0 cards known</span></div>
+      <div class="lvsub"><span id="xpt">0 / 100 XP</span><span id="best">Best streak 0</span><span id="known">0 cards known</span><button class="reset" id="reset" data-act="reset">Reset progress</button></div>
     </div>
   </div>
 </header>
@@ -170,7 +173,6 @@ input[type=range]{width:100%;max-width:580px;min-height:44px;accent-color:#43672
   <h2>All cards</h2>
   <p class="cap">Full list by chapter; open any card to read it. Your progress is saved in this browser only.</p>
   <div id="all"></div>
-  <div class="acts"><button class="btn ghost" id="reset" data-act="reset">Reset progress</button></div>
 </section>
 <div id="toast"></div>
 <script>
@@ -577,7 +579,7 @@ const render=()=>{head();chips();
   ['quiz','study','diag','exam','map'].forEach(v=>$('#t'+v[0].toUpperCase()+v.slice(1)).setAttribute('aria-pressed',st.view===v));
   $('#stage').innerHTML=st.view==='quiz'?quizView():st.view==='study'?studyView():st.view==='diag'?diagView():st.view==='exam'?exView():mapView();
   document.querySelectorAll('#all details').forEach(e=>{const s=prog[e.dataset.id];e.querySelector('.st').textContent=s==='k'?'known':s==='r'?'to review':'';});
-  $('#reset').textContent=st.armed?'Sure? Click again to erase everything':'Reset progress';};
+  $('#reset').textContent=st.armed?'Sure? Click again to erase':'Reset progress';$('#reset').classList.toggle('armed',st.armed);};
 
 const buildList=()=>{$('#all').innerHTML=CH.map((ch,i)=>`<div class="grp"><h3>${i+1}. ${ch.t}</h3>`+C.filter(c=>c.ch===i+1).map(c=>`<details data-id="${c.id}"><summary>${c.q}<span class="st"></span></summary><div class="ans">${c.a}${c.fig?`<figure>${fig(c.fig)}</figure>`:''}</div></details>`).join('')+`</div>`).join('');};
 
