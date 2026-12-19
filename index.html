@@ -108,13 +108,21 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
 th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
 th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
 #allsec{padding-bottom:64px}
+#allsec>h2,#allsec>.cap,#allsec>.acts{padding-left:clamp(4px,2vw,10px)}
 #allsec h2{font:400 32px/1.15 var(--serif);letter-spacing:-.03em;margin:0 0 6px}
-#all h3{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.12em;margin:32px 0 6px;color:var(--mut)}
-details{border-bottom:1px solid var(--line);padding:12px 0}
-summary{cursor:pointer;font-weight:500;list-style-position:outside}
+#all{display:grid;gap:14px;margin-top:22px}
+.grp{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px clamp(16px,4vw,28px) 6px}
+#all h3{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.12em;margin:0 0 4px;color:var(--mut)}
+details{border-bottom:1px solid var(--line);padding:13px 0}
+.grp details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:500;list-style:none;position:relative;padding-left:26px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'›';position:absolute;left:4px;top:-3px;font:400 22px/1.2 var(--serif);color:var(--mut);transition:transform .2s}
+details[open]>summary::before{transform:rotate(90deg);color:var(--ink)}
+details .ans{padding-left:26px}
 summary:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 summary .st{color:var(--mut);font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;margin-left:8px}
-details .ans{border:0;padding-top:6px}
+details .ans{border:0;padding-top:8px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font:500 15px var(--sans);opacity:0;pointer-events:none;transition:.25s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .nolab svg text:not(.tk):not(.axl){display:none}
@@ -571,7 +579,7 @@ const render=()=>{head();chips();
   document.querySelectorAll('#all details').forEach(e=>{const s=prog[e.dataset.id];e.querySelector('.st').textContent=s==='k'?'known':s==='r'?'to review':'';});
   $('#reset').textContent=st.armed?'Sure? Click again to erase everything':'Reset progress';};
 
-const buildList=()=>{$('#all').innerHTML=CH.map((ch,i)=>`<h3>${i+1}. ${ch.t}</h3>`+C.filter(c=>c.ch===i+1).map(c=>`<details data-id="${c.id}"><summary>${c.q}<span class="st"></span></summary><div class="ans">${c.a}${c.fig?`<figure>${fig(c.fig)}</figure>`:''}</div></details>`).join('')).join('');};
+const buildList=()=>{$('#all').innerHTML=CH.map((ch,i)=>`<div class="grp"><h3>${i+1}. ${ch.t}</h3>`+C.filter(c=>c.ch===i+1).map(c=>`<details data-id="${c.id}"><summary>${c.q}<span class="st"></span></summary><div class="ans">${c.a}${c.fig?`<figure>${fig(c.fig)}</figure>`:''}</div></details>`).join('')+`</div>`).join('');};
 
 /* ---------- diagram games ---------- */
 const ov=(s,x)=>s.replace(/<\/svg>$/,x+'</svg>');
