@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pellizzari flashcards</title>
+<meta name="claude:search" content="A study game for steel heat treatment and surface engineering: quick quizzes (multiple choice, true or false, recognise the diagram) that award points, streaks and levels, plus flashcards with explanations and drawn diagrams. Covers the Fe–C system, martensite, hardening, tempering, tool-steel heat treatment, precipitation hardening, carburizing and nitriding. Looks like a quiz app with a blue header, level bar and chapter stars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#15171c,#e8e6e1);--mut:light-dark(#5d6574,#9aa3b2);--blue:light-dark(#2547a0,#86a8ff);--hot:light-dark(#d9480f,#ff8a4c);--ok:light-dark(#1f7a3d,#5fd38a);--line:light-dark(#dde1e8,#2a303c);--soft:light-dark(#eef2fb,#18202f);--card:light-dark(#ffffff,#151a23);--band:light-dark(#2547a0,#16285a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.top{background:var(--band);color:#fff;padding-block:clamp(20px,3.5vw,36px)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end}
+h1{font:800 clamp(32px,5vw,46px)/1.05 Archivo,sans-serif;margin:0 0 8px}
+.top p{margin:0;opacity:.85;font-size:15px}
+.lvrow{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lvrow span{font-size:14px;opacity:.8}
+.lvrow b{font:700 22px/1.2 Archivo,sans-serif}
+.xp{height:12px;border-radius:6px;background:rgba(255,255,255,.22);margin:10px 0 8px;overflow:hidden}
+.xp i{display:block;height:100%;background:#ffb187;border-radius:6px;transition:width .4s}
+.lvsub{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;opacity:.9}
+@media(max-width:680px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:8px;padding-top:18px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:8px;padding:14px 0 4px;overflow-x:auto}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue)}
+.chip .s{color:var(--hot);margin-left:6px;letter-spacing:1px}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.stage{margin:14px 0 40px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);padding:clamp(18px,4vw,36px);min-height:380px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:10px}
+.meta b{color:var(--hot)}
+.stage h2{font:700 clamp(21px,3vw,28px)/1.25 Archivo,sans-serif;margin:6px 0 18px}
+.ans{border-top:1.5px solid var(--line);padding-top:14px}
+.ans ul,.ans ol{padding-left:22px;margin:8px 0}.ans li{margin:5px 0}
+.f{display:block;background:var(--soft);padding:9px 13px;border-radius:8px;margin:10px 0;font-weight:600;overflow-x:auto}
+.cap{font-size:14px;color:var(--mut)}
+figure{margin:14px 0}
+svg{width:100%;height:auto;max-width:580px;display:block}
+svg text{font:13px Inter,sans-serif;fill:var(--ink)}
+svg .tk{fill:var(--mut);font-size:11.5px}
+svg text.b{fill:var(--blue)}svg text.h{fill:var(--hot)}
+.ax{stroke:var(--ink);stroke-width:1.2;fill:none}
+.c1{stroke:var(--blue);stroke-width:2.6;fill:none}
+.c2{stroke:var(--hot);stroke-width:2.6;fill:none}
+.c3{stroke:var(--mut);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+.ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.f1{fill:var(--blue);fill-opacity:.16}.f2{fill:var(--hot);fill-opacity:.2}.fs{fill:var(--soft)}
+.dot{fill:var(--ink)}.atom{fill:var(--blue)}.pt{fill:var(--hot)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.know{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.btn.again{border-color:var(--hot);color:var(--hot)}
+.btn.ghost{border-color:transparent;color:var(--mut)}
+kbd{font:600 11px Inter,sans-serif;opacity:.65;margin-left:6px;border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.opt kbd{margin:0 10px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.nav{display:flex;justify-content:space-between;margin-top:8px}
+.badge{font-size:13px;padding:2px 10px;border-radius:10px;background:var(--soft);color:var(--blue)}
+.badge.r{color:var(--hot)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:52px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 16px/1.35 Inter,sans-serif;cursor:pointer;display:flex;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.bad{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,var(--card))}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--soft)}
+.fb.ok b{color:var(--ok)}.fb.no b{color:var(--hot)}
+.fb p{margin:6px 0 0}
+.qbar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-bottom:8px}
+.qbar i{display:block;height:100%;background:var(--hot)}
+.end{text-align:center;padding-top:20px}
+.big{font:800 clamp(48px,9vw,76px)/1 Archivo,sans-serif;margin:10px 0;color:var(--blue)}
+.end .acts{justify-content:center}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tile h3{font:700 18px/1.2 Archivo,sans-serif;margin:0}
+.tile .s{color:var(--hot);font-size:22px;letter-spacing:2px}
+.pb{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.pb i{display:block;height:100%;background:var(--blue)}
+.tile .acts{margin-top:6px}.tile .btn{min-height:44px;flex:1}
+.bars{display:grid;gap:9px;max-width:580px}
+.bl{font-size:14px;font-weight:600}.bl span{color:var(--mut);font-weight:400;margin-left:6px}
+.bt{display:flex;height:24px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.bt i{display:block;font:600 12px/24px Inter,sans-serif;color:#fff;padding-left:6px;white-space:nowrap;overflow:hidden}
+.bt .m{background:#2547a0}.bt .b{background:#d9480f}.bt .r{background:#8a93a3}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:700}
+#allsec{padding-bottom:60px}
+#allsec h2{font:700 26px/1.2 Archivo,sans-serif;margin:0 0 4px}
+#all h3{font:700 19px/1.2 Archivo,sans-serif;margin:26px 0 8px;color:var(--blue)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;list-style-position:outside}
+summary .st{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px}
+details .ans{border:0;padding-top:4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-weight:700;opacity:0;pointer-events:none;transition:.25s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Pellizzari flashcards</h1>
+      <p>Metallic Materials Engineering · phase transformations, heat treatment and surface engineering of steels</p>
+    </div>
+    <div>
+      <div class="lvrow"><span id="lvnum">Level 1</span><b id="lvname">Raw austenite</b></div>
+      <div class="xp"><i id="xpbar" style="width:0"></i></div>
+      <div class="lvsub"><span id="xpt">0 / 100 XP</span><span id="best">Best streak 0</span><span id="known">0 cards known</span></div>
+    </div>
+  </div>
+</header>
+<nav class="wrap tabs" aria-label="Mode">
+  <button class="tab" data-act="view" data-v="quiz" id="tQuiz">Quiz</button>
+  <button class="tab" data-act="view" data-v="study" id="tStudy">Flashcards</button>
+  <button class="tab" data-act="view" data-v="map" id="tMap">Chapters</button>
+</nav>
+<div class="wrap"><div class="chips" id="chips"></div></div>
+<main class="wrap"><section class="stage" id="stage" aria-live="polite"></section></main>
+<section class="wrap" id="allsec">
+  <h2>All cards</h2>
+  <p class="cap">Full list by chapter; open any card to read it. Your progress is saved in this browser only.</p>
+  <div id="all"></div>
+  <div class="acts"><button class="btn ghost" id="reset" data-act="reset">Reset progress</button></div>
+</section>
+<div id="toast"></div>
+<script>
+{
+const CH=[
+ {s:'Fe–C',t:'Fe–C system and diffusive transformations'},
+ {s:'Martensite',t:'The martensitic transformation'},
+ {s:'Hardening',t:'The hardening of steel'},
+ {s:'Tempering',t:'The tempering of steel'},
+ {s:'Tool steels',t:'Heat treatment in practice (tool steels)'},
+ {s:'Precipitation',t:'Precipitation hardening'},
+ {s:'Surfaces',t:'Surface engineering'},
+ {s:'Carburizing',t:'Carburizing and carbonitriding'},
+ {s:'Nitriding',t:'Nitriding and nitrocarburizing'}];
+
+/* ---------- figures ---------- */
+const W=400,H=250,L=56,R=388,T=16,B=208;
+const t=(x,y,s,c='',a='start')=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" class="${c}" text-anchor="${a}">${s}</text>`;
+const p=(d,c)=>`<path class="${c}" d="${d}"/>`;
+const sv=(s,h=H)=>`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="diagram">${s}</svg>`;
+const P=(o,draw)=>{
+  const lx=o.logx,x0=lx?Math.log10(o.x[0]):o.x[0],x1=lx?Math.log10(o.x[1]):o.x[1];
+  const sx=v=>L+(R-L)*((lx?Math.log10(v):v)-x0)/(x1-x0);
+  const sy=v=>B-(B-T)*(v-o.y[0])/(o.y[1]-o.y[0]);
+  const curve=(f,a,b,n=90)=>{let d='';for(let i=0;i<=n;i++){const u=i/n;const x=lx?10**(Math.log10(a)+(Math.log10(b)-Math.log10(a))*u):a+(b-a)*u;d+=(i?'L':'M')+sx(x).toFixed(1)+' '+sy(f(x)).toFixed(1);}return d;};
+  const pts=a=>a.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('');
+  let s=`<path class="ax" d="M${L} ${T}V${B}H${R}"/>`;
+  s+=t((L+R)/2,H-8,o.xl,'','middle');
+  s+=`<text transform="translate(16 ${(T+B)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  (o.xt||[]).forEach(q=>{const [v,l]=Array.isArray(q)?q:[q,q];s+=t(sx(v),B+16,l,'tk','middle');});
+  (o.yt||[]).forEach(v=>{s+=t(L-6,sy(v)+4,v,'tk','end');});
+  return sv(s+draw({sx,sy,curve,pts}));
+};
+const erfc=x=>{const k=1/(1+0.3275911*x);const y=k*(0.254829592+k*(-0.284496736+k*(1.421413741+k*(-1.453152027+k*1.061405429))));return y*Math.exp(-x*x);};
+
+const feC=(o={})=>P({x:[0,2.2],y:[600,1200],xl:'Carbon (wt%)',yl:'Temperature (°C)',xt:[0,0.5,1,1.5,2],yt:[600,727,900,1148]},({sx,sy,pts})=>{
+  let s='';
+  if(o.ann){s+=`<path class="f1" d="${pts([[0,932],[0.77,747],[2.11,747],[2.11,777],[0.77,777],[0,962]])}Z"/><path class="f2" d="${pts([[0,952],[0.77,767],[0.77,807],[0,992]])}Z"/>`+t(sx(0.04),sy(1012),'normalizing','h')+t(sx(1.25),sy(800),'full annealing','b');}
+  if(o.hult){s+=`<path class="f2" d="${pts([[0.77,727],[1.3,600],[0.366,600]])}Z"/>`+p(pts([[0.77,727],[1.3,600]]),'c3')+p(pts([[0.77,727],[0.366,600]]),'c3')+t(sx(0.8),sy(622),'100% pearlite','h','middle');}
+  s+=p(pts([[0,912],[0.77,727]]),'c1')+p(pts([[0.77,727],[2.11,1148]]),'c1')+p(pts([[0.02,727],[2.2,727]]),'c1');
+  s+=`<circle class="dot" cx="${sx(0.77)}" cy="${sy(727)}" r="4"/>`;
+  s+=t(sx(0.55),sy(1060),'γ austenite')+t(sx(0.1),sy(780),'α+γ')+t(sx(1.5),sy(850),'γ + Fe₃C')+t(sx(1.7),sy(660),'α + Fe₃C','','middle');
+  s+=t(sx(0.33),sy(865),'A₃','b')+t(sx(1.45),sy(1010),'Acm','b')+t(sx(2.18),sy(702),'A₁ 727 °C','b','end')+t(sx(0.77)+7,sy(727)-8,'0.77 %C');
+  return s;});
+
+const LAM=[['Ø200 mm, oil, edge',1.5,95,2,3],['Ø200 mm, oil, core',3.6,90,7,3],['Ø80 mm, air, edge',8,82,15,3],['Ø80 mm, air, core',10,76,20,4],['Ø200 mm, air, edge',20,32,60,8],['Ø200 mm, air, core',30,23,67,10]];
+
+const F={
+barrier:()=>P({x:[0,1],y:[0,1],xl:'Reaction coordinate',yl:'Gibbs free energy G'},({sx,sy,curve,pts})=>{
+  const g=x=>0.55-0.27*Math.exp(-(((x-0.2)/0.11)**2))+0.38*Math.exp(-(((x-0.5)/0.1)**2))-0.45*Math.exp(-(((x-0.82)/0.11)**2));
+  return p(curve(g,0,1,120),'c1')+p(pts([[0.12,0.28],[0.5,0.28]]),'c3')+p(pts([[0.5,0.28],[0.5,0.93]]),'c3')+t(sx(0.52),sy(0.58),'ΔGa','h')+t(sx(0.2),sy(0.19),'G₁ metastable','','middle')+t(sx(0.82),sy(0.02),'G₂ stable','','middle')+t(sx(0.5),sy(0.97),'activated state','','middle')+t(sx(0.02),sy(0.05),'ΔG = G₂ − G₁ < 0');}),
+rate:()=>P({x:[0,1],y:[0,1.12],xl:'Undercooling ΔT →',yl:'Relative value'},({sx,sy,curve})=>{const m=0.25*Math.exp(-1);
+  return p(curve(x=>x,0,1),'c3')+p(curve(x=>Math.exp(-4*x),0,1),'c1')+p(curve(x=>x*Math.exp(-4*x)/m,0,1),'c2')+t(sx(0.7),sy(0.8),'driving force')+t(sx(0.56),sy(0.2),'atomic mobility','b')+t(sx(0.27),sy(1.05),'rate: maximum = nose','h');}),
+feC:()=>feC(),feCh:()=>feC({hult:true}),feCa:()=>feC({ann:true}),
+ttt:()=>P({x:[0.1,1e5],logx:true,y:[0,800],xl:'Time (s, log scale)',yl:'Temperature (°C)',xt:[[0.1,'0.1'],[1,'1'],[10,'10'],[100,'100'],[1000,'10³'],[1e4,'10⁴'],[1e5,'10⁵']],yt:[0,200,400,600,727]},({sx,sy,pts})=>
+  p(pts([[1e5,720],[1e3,700],[60,670],[8,620],[2,580],[1,540],[1.5,480],[4,420],[15,360],[60,300],[200,250],[600,220]]),'c1')+
+  p(pts([[2e4,700],[600,670],[90,620],[20,580],[10,540],[15,480],[40,420],[150,360],[700,300],[3000,250],[1e4,220]]),'c1')+
+  p(pts([[0.1,727],[1e5,727]]),'c3')+p(pts([[0.1,220],[1e5,220]]),'c2')+
+  t(sx(0.13),sy(232),'Ms','h')+t(sx(0.3),sy(450),'γ')+t(sx(1)-8,sy(536),'nose','h','end')+t(sx(2500),sy(640),'pearlite')+t(sx(2000),sy(330),'bainite')+t(sx(10),sy(110),'martensite','','middle')+t(sx(30),sy(330),'start','b','end')+t(sx(1.2e4),sy(255),'finish','b')),
+jma:()=>P({x:[0.01,100],logx:true,y:[0,1],xl:'Time (log scale)',yl:'Fraction transformed f',yt:[0,0.5,1]},({sx,sy,curve})=>
+  p(curve(x=>1-Math.exp(-0.05*x**3),0.01,100),'c1')+p(curve(x=>1-Math.exp(-2*x**3),0.01,100),'c2')+t(sx(0.015),sy(0.85),'finer γ grain (larger k)','h')+t(sx(6),sy(0.45),'coarser grain','b')+t(sx(3),sy(0.12),'f = 1 − exp(−k·tⁿ)')),
+bainite:()=>{let s=t(100,22,'upper bainite (350–450 °C)','','middle')+t(300,22,'lower bainite (250–350 °C)','','middle');
+  for(let i=0;i<5;i++){const y=40+i*34;s+=`<rect class="f1" x="20" y="${y}" width="160" height="24" rx="12" stroke="var(--blue)"/>`;if(i<4)for(let j=0;j<7;j++)s+=`<ellipse class="dot" cx="${30+j*24}" cy="${y+29}" rx="7" ry="2.5"/>`;}
+  for(let i=0;i<4;i++){const y=45+i*40;s+=`<rect class="f1" x="220" y="${y}" width="160" height="26" rx="13" stroke="var(--blue)"/>`;for(let j=0;j<7;j++)s+=`<line class="ln" x1="${232+j*21}" y1="${y+20}" x2="${242+j*21}" y2="${y+6}" stroke-width="2.2"/>`;}
+  return sv(s+t(100,222,'carbides between laths','','middle')+t(300,222,'fine carbides inside plates','','middle'),232);},
+incomplete:()=>P({x:[0,1.2],y:[200,900],xl:'Carbon in austenite (wt%)',yl:'Temperature (°C)',xt:[0,0.4,0.8,1.2],yt:[200,450,700,900]},({sx,sy,curve,pts})=>
+  p(curve(c=>880-600*c,0,1.13),'c1')+p(curve(c=>860-650*c,0,1.0),'c3')+p(curve(c=>880-1200*c,0,0.56),'c2')+p(curve(c=>850-1300*c,0,0.5),'c3')+
+  p(pts([[0.03,450],[0.3,450]]),'ln')+`<circle class="pt" cx="${sx(0.3)}" cy="${sy(450)}" r="5"/>`+
+  t(sx(1.02),sy(330),'Ae3','b')+t(sx(0.83),sy(270),'Ae3′')+t(sx(0.47),sy(340),'T₀','h')+t(sx(0.38),sy(330),'T₀′','','end')+t(sx(0.55),sy(720),'bainite stops when γ reaches T₀′','h')),
+km:()=>P({x:[0,400],y:[0,1],xl:'Undercooling below Ms, Ms − T (°C)',yl:'Martensite fraction f',xt:[0,100,200,300,400],yt:[0,0.5,0.9,1]},({sx,sy,curve,pts})=>
+  p(curve(x=>1-Math.exp(-0.011*x),0,400),'c1')+p(pts([[63,0],[63,0.5],[0,0.5]]),'c3')+p(pts([[209,0],[209,0.9],[0,0.9]]),'c3')+t(sx(70),sy(0.42),'≈63 °C → 50 %')+t(sx(216),sy(0.8),'≈209 °C → 90 %')+t(sx(130),sy(0.2),'f = 1 − exp[−0.011(Ms − T)]','b')),
+bain:()=>{const cell=(x,y,a,c)=>{let s=`<rect x="${x}" y="${y}" width="${a}" height="${c}" class="ln"/>`;[[x,y],[x+a,y],[x,y+c],[x+a,y+c],[x+a/2,y+c/2]].forEach(q=>{s+=`<circle class="atom" cx="${q[0]}" cy="${q[1]}" r="7"/>`});return s;};
+  return sv(cell(60,30,70,99)+cell(262,40,78,79)+`<path class="ln" d="M160 80H232"/><path class="dot" d="M240 80l-11 -6v12z"/>`+t(196,70,'Bain strain','','middle')+t(95,160,'fcc seen as bct','','middle')+t(95,178,'c/a = √2','tk','middle')+t(301,160,'bcc / bct martensite','','middle')+t(301,178,'c/a ≈ 1, rises with %C','tk','middle')+t(200,212,'≈ −20 % along z, +12 % along x and y','h','middle'),225);},
+hyst:()=>P({x:[-150,500],y:[0,1],xl:'Temperature (°C)',yl:'Martensite fraction',xt:[-100,0,100,200,300,400,500],yt:[0,0.5,1]},({sx,sy,curve})=>
+  p(curve(x=>1/(1+Math.exp((x+55)/10)),-150,500,160),'c2')+p(curve(x=>1/(1+Math.exp((x-420)/12)),-150,500,160),'c2')+p(curve(x=>1/(1+Math.exp((x-60)/2.5)),-150,500,200),'c1')+p(curve(x=>1/(1+Math.exp((x-63)/2.5)),-150,500,200),'c1')+
+  t(sx(72),sy(0.55),'In–Tl: hysteresis ≈ 2 K','b')+t(sx(95),sy(0.86),'Fe–Ni: Ms ≈ −30 °C, As ≈ 390 °C','h')),
+sasi:()=>P({x:[0,1],y:[0,1.12],xl:'Temperature →',yl:'Stress to form martensite',xt:[[0.2,'Ms'],[0.476,'Msσ'],[0.85,'Md']]},({sx,sy,curve,pts})=>
+  p(curve(x=>0.62-0.12*x,0,1),'c3')+p(pts([[0.2,0],[0.476,0.552]]),'c2')+p(pts([[0.476,0.552],[0.68,0.96]]),'c3')+p(pts([[0.476,0.552],[0.6,0.52],[0.72,0.55],[0.8,0.7],[0.85,1.05]]),'c1')+
+  t(sx(0.02),sy(0.69),'yield stress of austenite')+t(sx(0.22),sy(0.88),'stress-assisted','h')+t(sx(0.5),sy(0.3),'strain-induced','b')),
+superel:()=>P({x:[0,8],y:[0,800],xl:'Strain (%)',yl:'Stress (MPa)',xt:[0,2,4,6,8],yt:[0,200,400,600,800]},({sx,sy,pts})=>
+  p(pts([[0,0],[1,420],[6,470],[7,700]]),'c2')+p(pts([[7,700],[6.1,260],[1.1,220],[0,0]]),'c1')+t(sx(1.5),sy(510),'loading: γ → M','h')+t(sx(1.5),sy(150),'unloading: M → γ, shape recovered','b')),
+msC:()=>P({x:[0,1.6],y:[-100,600],xl:'Carbon (wt%)',yl:'Ms (°C)',xt:[0,0.4,0.6,1,1.4],yt:[-100,0,200,400,600]},({sx,sy,curve,pts})=>
+  `<rect class="f1" x="${sx(0)}" y="${T}" width="${sx(0.6)-sx(0)}" height="${B-T}"/><rect class="f2" x="${sx(1)}" y="${T}" width="${sx(1.6)-sx(1)}" height="${B-T}"/>`+
+  p(curve(x=>539-423*x,0,1.5),'c1')+p(pts([[0,20],[1.6,20]]),'c3')+t(sx(1.58),sy(32),'room T','tk','end')+t(sx(0.3),sy(530),'lath','b','middle')+t(sx(0.8),sy(530),'mixed','','middle')+t(sx(1.3),sy(470),'plate','h','middle')+t(sx(0.64),sy(380),'Ms falls with %C')+t(sx(1.58),sy(560),'trend, approx.','tk','end')),
+lathplate:()=>{let s=t(100,18,'lath martensite (< 0.6 %C)','','middle')+t(300,18,'plate martensite (> 1 %C)','','middle')+`<rect x="15" y="30" width="170" height="150" rx="6" class="ln"/><rect x="215" y="30" width="170" height="150" rx="6" class="ln"/>`;
+  for(let i=0;i<8;i++)s+=`<line class="c1" stroke-width="1.6" x1="22" y1="${40+i*8}" x2="98" y2="${40+i*8}"/>`;
+  for(let i=0;i<8;i++)s+=`<line class="c1" stroke-width="1.6" x1="${106+i*9}" y1="38" x2="${106+i*9}" y2="102"/>`;
+  for(let i=0;i<14;i++)s+=`<line class="c1" stroke-width="1.6" x1="${30+i*11}" y1="112" x2="${20+i*11}" y2="173"/>`;
+  [[270,70,25],[330,140,-35],[355,90,80],[258,135,70]].forEach(([x,y,a])=>{s+=`<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="44" ry="8" class="f2" stroke="var(--hot)"/><line class="ln" x1="${x-38}" y1="${y}" x2="${x+38}" y2="${y}"/></g>`;});
+  return sv(s+t(100,200,'laths in blocks and packets','tk','middle')+t(300,200,'lens plates with twinned midrib','tk','middle'),212);},
+hardC:()=>P({x:[0,1.4],y:[20,70],xl:'Carbon (wt%)',yl:'Hardness (HRC)',xt:[0,0.2,0.4,0.6,0.8,1,1.2,1.4],yt:[20,30,40,50,60,70]},({sx,sy,curve})=>{const h=x=>22+44*(1-Math.exp(-x/0.3));
+  return p(curve(h,0.05,1.4),'c1')+p(curve(x=>h(x)-Math.max(0,x-0.7)*14,0.7,1.4),'c2')+t(sx(0.85),sy(67.5),'100 % martensite','b')+t(sx(0.84),sy(52),'as-quenched, with RA','h');}),
+stages:()=>{const S=[['0','C segregation, clustering (during quench)',20,100],['1','ε-carbide, loss of tetragonality',100,250],['2','retained austenite → α + Fe₃C',200,300],['3','ε → cementite; matrix → ferrite',250,350],['4','coarsening, recovery, recrystallization',350,700],['5','secondary hardening (alloy steels)',500,560]];
+  return P({x:[0,700],y:[0,6],xl:'Tempering temperature (°C)',yl:'',xt:[0,100,200,300,400,500,600,700]},({sx,sy})=>S.map((r,i)=>{const yc=sy(5.5-i);return t(L+4,yc-6,'stage '+r[0]+': '+r[1])+`<rect class="${i==5?'pt':'atom'}" x="${sx(r[2])}" y="${yc}" width="${sx(r[3])-sx(r[2])}" height="9" rx="4"/>`;}).join(''));},
+tcurve:()=>P({x:[100,700],y:[200,960],xl:'Tempering temperature (°C)',yl:'Hardness (HV)',xt:[100,200,300,400,500,600,700],yt:[200,400,600,800]},({sx,sy,curve})=>
+  p(curve(x=>770-1.1*(x-100)+0.0004*(x-100)**2,100,700),'c1')+p(curve(x=>800-0.12*(x-100)+130*Math.exp(-(((x-540)/45)**2))-(x>560?1.6*(x-560):0),100,700,150),'c2')+
+  t(sx(110),sy(840),'tool steel / HSS','h')+t(sx(540),sy(905),'secondary hardening','h','middle')+t(sx(420),sy(560),'plain-carbon steel','b')),
+tough:()=>P({x:[100,700],y:[0,120],xl:'Tempering temperature (°C)',yl:'Impact toughness (J)',xt:[100,200,300,400,500,600,700],yt:[0,40,80,120]},({sx,sy,curve})=>{const k=x=>15+85/(1+Math.exp(-(x-430)/55))-14*Math.exp(-(((x-315)/28)**2));
+  return `<rect class="f2" x="${sx(260)}" y="${T}" width="${sx(370)-sx(260)}" height="${B-T}"/><rect class="f1" x="${sx(400)}" y="${T}" width="${sx(600)-sx(400)}" height="${B-T}"/>`+p(curve(k,100,700,150),'c1')+p(curve(x=>k(x)-30*Math.exp(-(((x-500)/70)**2)),380,700),'c3')+t(sx(315),sy(110),'TME','h','middle')+t(sx(500),sy(110),'TE range','b','middle')+t(sx(520),sy(30),'slow-cooled, impure','tk','middle');}),
+lambda:()=>`<div class="bars">${LAM.map(([n,l,m,b,r])=>`<div><div class="bl">${n}<span>λ = ${l}</span></div><div class="bt"><i class="m" style="width:${m}%">${m>12?'M '+m+'%':''}</i><i class="b" style="width:${b}%">${b>12?'B '+b+'%':''}</i><i class="r" style="width:${r}%"></i></div></div>`).join('')}<p class="cap">Blue martensite (M), orange bainite (B), grey retained austenite. Hot-work tool steel, data from the lecture.</p></div>`,
+ageDiag:()=>P({x:[0,6],y:[0,700],xl:'Cu (wt%)',yl:'Temperature (°C)',xt:[0,1,2,3,4,5,6],yt:[0,200,400,548,660]},({sx,sy,pts})=>{
+  const sol=[],gp=[];for(let T2=150;T2<=548;T2+=8)sol.push([5.65*((T2-150)/398)**1.6,T2]);for(let T2=20;T2<=210;T2+=6)gp.push([0.2+5.4*((T2-20)/200)**1.8,T2]);
+  return p(pts(sol),'c1')+p(pts(gp),'c3')+p(pts([[0,660],[5.65,548],[6,548]]),'ln')+p(pts([[4,25],[4,520]]),'c2')+`<circle class="pt" cx="${sx(4)}" cy="${sy(520)}" r="5"/><circle class="pt" cx="${sx(4)}" cy="${sy(25)}" r="5"/><circle class="pt" cx="${sx(4)}" cy="${sy(170)}" r="5"/>`+
+  t(sx(4)-9,sy(520)+4,'1 solution treatment','h','end')+t(sx(4)+9,sy(25)+4,'2 quench → SSSS','h')+t(sx(4)+9,sy(170)+4,'3 ageing','h')+t(sx(0.4),sy(330),'α')+t(sx(4.25),sy(330),'α + θ (CuAl₂)')+t(sx(1.6),sy(420),'solvus','b','end')+t(sx(1.0),sy(150),'GP solvus','tk')+t(sx(0.5),sy(675),'liquid');}),
+ageCurves:()=>P({x:[0.1,1000],logx:true,y:[0,1.1],xl:'Ageing time (h, log scale)',yl:'Hardness',xt:[[0.1,'0.1'],[1,'1'],[10,'10'],[100,'100'],[1000,'1000']]},({sx,sy,curve})=>{const g=(x,tp,h)=>0.15+h*Math.exp(-(((Math.log10(x)-Math.log10(tp))/0.9)**2));
+  return p(curve(x=>g(x,80,0.85),0.1,1000),'c1')+p(curve(x=>g(x,4,0.62),0.1,1000),'c2')+t(sx(80),sy(1.04),'T₁ lower: higher, later peak','b','middle')+t(sx(4),sy(0.82),'T₂ > T₁','h','middle')+t(sx(0.13),sy(0.5),'under-aged')+t(sx(1000),sy(0.5),'over-aged','','end');}),
+loops:()=>{let s=t(100,20,'cutting: small, coherent','','middle')+t(300,20,'Orowan: large, incoherent','','middle')+`<line class="c3" x1="15" y1="100" x2="185" y2="100"/>`;
+  [40,100,160].forEach(x=>{s+=`<path class="pt" d="M${x-12} 100A12 12 0 0 0 ${x+12} 100Z"/><path class="pt" d="M${x-7} 100A12 12 0 0 1 ${x+17} 100Z"/>`;});
+  s+=`<path class="c1" d="M15 55 H185"/>`;
+  [235,295,355].forEach(x=>{s+=`<circle class="pt" cx="${x}" cy="110" r="14"/><circle class="c1" cx="${x}" cy="110" r="22"/>`;});
+  s+=`<path class="c1" d="M205 62 Q235 56 265 62 Q295 56 325 62 Q355 56 385 62"/>`;
+  return sv(s+t(100,150,'particles sheared by the slip step','tk','middle')+t(300,160,'loops left around particles','tk','middle'),180);},
+cutOro:()=>P({x:[0,1],y:[0,1.2],xl:'Particle radius r (constant volume fraction)',yl:'Critical shear stress'},({sx,sy,curve})=>
+  p(curve(r=>1.3*Math.sqrt(r),0,0.306),'c1')+p(curve(r=>1.3*Math.sqrt(r),0.306,0.42),'c3')+p(curve(r=>0.22/r,0.306,1),'c2')+p(curve(r=>0.22/r,0.24,0.306),'c3')+`<circle class="dot" cx="${sx(0.306)}" cy="${sy(0.719)}" r="5"/>`+
+  t(sx(0.34),sy(0.92),'peak hardness')+t(sx(0.03),sy(0.75),'cutting ∝ √r','b')+t(sx(0.6),sy(0.5),'Orowan ∝ 1/L','h')+t(sx(0.05),sy(0.08),'under-aged','tk')+t(sx(0.98),sy(0.08),'over-aged','tk','end')),
+ostwald:()=>sv(`<circle class="pt" cx="110" cy="100" r="45"/><circle class="pt" cx="305" cy="100" r="15"/><path class="c1" d="M285 100H170"/><path class="atom" d="M162 100l11 -6v12z"/>`+t(110,40,'large r → low C(r)','','middle')+t(305,68,'small r → high C(r)','','middle')+t(228,90,'solute flows','b','middle')+t(200,180,'Gibbs–Thomson · mean r³ ∝ t · fewer, larger particles','','middle'),200),
+hertz:()=>P({x:[0,3],y:[0,1],xl:'Depth z / a',yl:'Stress / p₀',xt:[0,0.78,2,3],yt:[0,0.3,0.5,1]},({sx,sy,curve,pts})=>
+  p(curve(z=>z-z*z/Math.sqrt(1+z*z),0,3),'c2')+p(curve(z=>0.35+0.37/(1+Math.exp((z-1.6)/0.3)),0,3),'c1')+p(curve(z=>0.15+0.75*Math.exp(-z/0.06),0,3,150),'c3')+p(pts([[0.78,0],[0.78,0.3]]),'c3')+
+  t(sx(0.78),sy(0.34),'τmax','h','middle')+t(sx(1.6),sy(0.29),'applied shear τ(z)','h')+t(sx(1.25),sy(0.8),'carburized case strength','b')+t(sx(0.12),sy(0.5),'thin coating: τ > strength')),
+smap:()=>{const BX=[['PVD',1,5,2000,2800,'f2','above'],['CVD',5,15,2600,3000,'f2','above'],['hard Cr',10,300,850,1050,'f1','left'],['nitriding',100,500,800,1200,'f2','above'],['carburizing',500,2000,650,850,'f1','above'],['induction / flame',1000,8000,450,650,'f2','under']];
+  return P({x:[0.5,10000],logx:true,y:[200,3400],xl:'Hardened depth / coating thickness (µm, log)',yl:'Surface hardness (HV)',xt:[[1,'1'],[10,'10'],[100,'100'],[1000,'1000'],[10000,'10⁴']],yt:[200,1000,2000,3000]},({sx,sy})=>BX.map(([n,x0,x1,y0,y1,c,w])=>`<rect class="${c}" x="${sx(x0)}" y="${sy(y1)}" width="${sx(x1)-sx(x0)}" height="${sy(y0)-sy(y1)}" rx="3" stroke="var(--mut)"/>`+(w=='above'?t(sx(x0),sy(y1)-5,n):w=='left'?t(sx(x0)-5,sy((y0+y1)/2)+4,n,'','end'):t(sx(x1),sy(y0)+15,n,'','end'))).join('')+t(sx(9000),sy(3250),'indicative ranges','tk','end'));},
+cprof:()=>P({x:[0,2],y:[0,1],xl:'Depth (mm)',yl:'Carbon (wt%)',xt:[0,0.5,1,1.5,2],yt:[0.15,0.5,0.9]},({sx,sy,curve})=>
+  [[0.2,'c3','t'],[0.4,'c1','4t'],[0.6,'c2','9t']].map(([s,c,l])=>p(curve(x=>0.15+0.75*erfc(x/(2*s)),0,2),c)+t(sx(1.81*s+0.04),sy(0.34),l,c=='c2'?'h':c=='c1'?'b':'')).join('')+t(sx(1.05),sy(0.72),'depth ∝ √t')+t(sx(1.45),sy(0.2),'core ≈ 0.15 %C','tk')),
+routes:()=>{const Y=v=>200-v*0.17;const pan=(x0,title,cap,a)=>`<line class="ax" x1="${x0}" y1="200" x2="${x0+120}" y2="200"/>`+t(x0+60,18,title,'','middle')+t(x0+60,222,cap,'tk','middle')+`<path class="c1" d="${a.map((q,i)=>(i?'L':'M')+(x0+q[0]*12).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')}"/>`;
+  return sv(pan(10,'direct quench','cheapest, most used',[[0,20],[1,930],[5,930],[6,850],[7,850],[7.4,40],[8,40],[8.4,180],[9.6,180],[10,30]])+
+   pan(142,'single quench','finer grain',[[0,20],[1,930],[4.5,930],[6,20],[6.6,820],[7.6,820],[7.9,40],[8.4,180],[9.6,180],[10,30]])+
+   pan(274,'double quench','core + case refined',[[0,20],[0.8,930],[3,930],[4,20],[4.6,870],[5.4,870],[5.6,40],[6.6,800],[7.6,800],[7.8,40],[8.3,180],[9.6,180],[10,30]])+
+   t(14,Y(930)-6,'930 °C','tk')+t(122,Y(180)-6,'temper','tk','middle'),232);},
+carbHV:()=>P({x:[0,2.5],y:[300,800],xl:'Depth below surface (mm)',yl:'Microhardness (HV)',xt:[0,0.5,1,1.5,2,2.5],yt:[300,400,550,700,800]},({sx,sy,curve,pts})=>{const h=x=>380+360/(1+Math.exp((x-1)/0.22));
+  return p(pts([[0,550],[2.5,550]]),'c3')+p(curve(h,0,2.5),'c1')+p(pts([[1.025,300],[1.025,550]]),'c2')+`<circle class="pt" cx="${sx(1.025)}" cy="${sy(550)}" r="5"/>`+t(sx(1.07),sy(320),'effective case depth (550 HV)','h')+t(sx(1.75),sy(410),'core')+t(sx(0.05),sy(760),'case: high-C martensite','b');}),
+lehrer:()=>P({x:[0.01,100],logx:true,y:[400,700],xl:'Nitriding potential Kₙ (log)',yl:'Temperature (°C)',xt:[[0.01,'0.01'],[0.1,'0.1'],[1,'1'],[10,'10'],[100,'100']],yt:[400,500,590,700]},({sx,sy,pts})=>
+  p(pts([[0.35,400],[0.25,500],[0.15,590],[0.12,700]]),'c1')+p(pts([[4,400],[2.5,500],[1.5,590],[1,700]]),'c1')+p(pts([[0.01,590],[0.15,590]]),'c1')+
+  t(sx(0.015),sy(480),'α (ferrite)','b')+t(sx(0.02),sy(645),'γ')+t(sx(0.45),sy(450),'γ′ Fe₄N')+t(sx(8),sy(540),'ε Fe₂₋₃N','h')+t(sx(95),sy(412),'schematic, pure Fe','tk','end')),
+layers:()=>{let s=t(20,14,'surface','tk')+`<rect x="20" y="20" width="360" height="24" class="f2"/><rect x="20" y="44" width="360" height="100" class="f1"/><rect x="20" y="144" width="360" height="62" class="fs"/>`;
+  for(let i=0;i<70;i++){const y=50+(i*37)%88;s+=`<circle class="atom" cx="${305+(i*53)%72}" cy="${y}" r="${y<95?1.8:1.2}"/>`;}
+  return sv(s+t(30,37,'compound layer ε / γ′ · few–20 µm')+t(30,72,'diffusion zone · 0.1–0.5 mm')+t(30,94,'N in solid solution + fine nitrides (Cr, Al, Mo, V)','tk')+t(30,170,'core · tempered martensite (Q&T)')+t(30,191,'tempered above the nitriding temperature','tk'),214);}
+};
+const FN={barrier:'Free energy vs reaction coordinate',rate:'Driving force × mobility → C-curve nose',feC:'Fe–Fe₃C diagram (steel side)',ttt:'TTT diagram of a eutectoid steel',jma:'JMA transformation kinetics',bainite:'Upper vs lower bainite',incomplete:'T₀′ and the incomplete bainite reaction',km:'Koistinen–Marburger curve',bain:'Bain correspondence',hyst:'In–Tl vs Fe–Ni hysteresis',sasi:'Stress-assisted vs strain-induced martensite',superel:'Pseudoelastic loop',msC:'Ms vs carbon content',lathplate:'Lath vs plate martensite',hardC:'Martensite hardness vs %C',stages:'Stages of tempering',tcurve:'Tempering curves and secondary hardening',tough:'Toughness vs tempering T (TME, TE)',ageDiag:'Solution treatment + ageing on Al–Cu diagram',ageCurves:'Ageing curves at two temperatures',loops:'Cutting vs Orowan bypass',cutOro:'Peak strength: cutting → Orowan',ostwald:'Ostwald ripening',hertz:'Hertzian sub-surface shear vs case strength',smap:'Surface treatments: hardness vs depth',cprof:'Carburizing carbon profiles vs time',routes:'Carburizing quench routes',carbHV:'Carburized microhardness profile',lehrer:'Lehrer diagram',layers:'Structure of a nitrided layer'};
+const FC={};const fig=n=>FC[n]||(FC[n]=F[n]());
+
+/* ---------- flashcards ---------- */
+const RAW=[
+[1,'Which five classes of diffusive transformations exist in solids, and which need long-range diffusion?',`<ul><li><b>Precipitation</b> α′ → α + β</li><li><b>Eutectoid</b> γ → α + β</li><li><b>Ordering</b> α (disordered) → α′ (ordered)</li><li><b>Massive</b> β → α (same composition, new structure)</li><li><b>Polymorphic</b> (single component, e.g. pure Fe)</li></ul><p>Precipitation and eutectoid give phases of different composition → <b>long-range diffusion</b>. The other three happen without composition change.</p>`],
+[1,'When is a transformation possible, and what sets its rate?',`<ul><li>Possible only if it lowers Gibbs free energy: <b>ΔG = G₂ − G₁ &lt; 0</b>.</li><li>A metastable state (local minimum) is separated from the stable one by an <b>activated state</b>.</li><li>Probability of reaching it ∝ exp(−ΔGa/kT) → rate follows an <b>Arrhenius law</b>.</li></ul><span class="f">rate ∝ exp(−ΔGa/kT) ∝ exp(−ΔHa/RT), with ΔGa = ΔHa − TΔSa</span>`,'barrier'],
+[1,'Why do TTT curves have a C-shape (a "nose")?',`<p>Undercooling has two opposite effects:</p><ul><li>it <b>raises the driving force</b>;</li><li>it <b>lowers atomic mobility</b> (diffusion slows exponentially).</li></ul><p>Their product has a <b>maximum at intermediate undercooling</b> → shortest incubation time = nose of the C-curve.</p>`,'rate'],
+[1,'Fe–Fe₃C diagram: which temperatures and compositions must you remember?',`<ul><li>Pure Fe melts at <b>1538 °C</b>; A4 (δ ⇄ γ) ≈ <b>1396 °C</b>; A3 (γ ⇄ α, pure Fe) <b>911.5 °C</b>; A2 Curie <b>770 °C</b>.</li><li><b>A1 = 727 °C</b>: eutectoid γ → α + Fe₃C at <b>0.77 %C</b>.</li><li>Peritectic <b>1495 °C</b> (δ + L → γ, 0.17 %C); eutectic <b>1148 °C</b> (L → γ + Fe₃C, 4.3 %C).</li><li>Max C solubility: <b>2.11 % in γ</b>, 0.09 % in δ, <b>0.02 % in α</b>.</li><li>Metastable Fe–Fe₃C: steels, white cast irons. Stable Fe–graphite: grey/nodular cast irons (Fe–C–Si).</li></ul>`,'feC'],
+[1,'TTT vs CCT diagram: what is the difference?',`<ul><li><b>TTT</b> (isothermal): the variable is the transformation temperature, i.e. a constant undercooling.</li><li><b>CCT</b> (continuous cooling): the variable is the cooling rate; undercooling changes continuously. CCT curves are shifted to <b>lower temperatures and longer times</b>.</li><li>Depending on undercooling / cooling rate, austenite gives ferrite + pearlite, upper or lower bainite, or martensite.</li></ul><p class="cap">Diagram: schematic TTT of a eutectoid steel.</p>`,'ttt'],
+[1,'Johnson–Mehl–Avrami: what do k and n mean, and how does austenite grain size act?',`<span class="f">f = 1 − exp(−k·tⁿ)</span><ul><li><b>n</b> = 1–4, ≈ 3–4 for nucleation + 3-D growth, roughly independent of T.</li><li><b>k</b> contains nucleation rate N and growth rate G (constant N, G: k = πNG³/3, n = 4); strongly T-dependent.</li><li>k rises with undercooling (while diffusion is fast enough) and with <b>finer austenite grain</b> (more nucleation sites) → C-curve shifts left → <b>lower hardenability</b>.</li></ul>`,'jma'],
+[1,'Austenite → ferrite: where does ferrite nucleate, and how does grain size affect intragranular nucleation?',`<ul><li>Main sites: <b>austenite grain boundaries</b>. Intragranular nucleation (inclusions, dislocations) is possible but slower.</li><li><b>Fine grains</b>: grain-boundary ferrite quickly enriches the grain interior in C → supersaturation drops → intragranular nucleation suppressed.</li><li><b>Coarse grains</b>: rejected C takes longer to reach the centre → time for nucleation at intragranular sites.</li></ul>`],
+[1,'How does ferrite morphology change with undercooling ΔT = A3 − T?',`<ul><li>Small ΔT: <b>allotriomorphic</b> (grain-boundary, equiaxed) ferrite.</li><li>Larger ΔT: <b>Widmanstätten</b> (acicular) plates, finer as ΔT increases.</li><li>Continuous cooling: higher rate → finer grains, more acicular ferrite, less pro-eutectoid ferrite.</li></ul>`],
+[1,'How does pearlite nucleate and grow?',`<ul><li>Lamellar α + Fe₃C; <b>ferrite is the interconnected phase</b>.</li><li>Nodules nucleate at prior-austenite grain boundaries; each holds several <b>colonies</b> of different lamellar orientation.</li><li><b>Cooperative nucleation</b>: cementite depletes γ of C → ferrite forms beside it → rejects C → new cementite.</li><li>The first nucleus is oriented with one γ grain (semi-coherent, low mobility) so it <b>grows into the other grain</b> (incoherent, mobile).</li><li>Growth by new lamellae, branching and edgewise extension, at similar rates in all directions → roughly spherical nodules. Intragranular nucleation possible at MnS.</li></ul>`],
+[1,'Pearlite growth rate: which law in plain-carbon and in alloyed steels? How does spacing vary?',`<ul><li>Plain-carbon: volume diffusion of C in austenite, constant rate at given T:<span class="f">v = k · D<sub>C</sub> · (ΔT)²</span></li><li>With substitutional elements: partitioning along the pearlite/austenite interface:<span class="f">v = k · D<sub>B</sub> · (ΔT)³</span></li><li>Interstitial diffusion is orders of magnitude faster (D = D₀·exp(−Q/RT)).</li><li>Rate is low just below A1, maximum at the nose, low again at low T.</li><li><b>Lower T → finer spacing → higher hardness.</b></li></ul>`],
+[1,'What is the Hultgren extrapolation?',`<p>A hypo- or hyper-eutectoid steel not too far from 0.77 %C can transform <b>entirely to pearlite</b> if undercooled into the region between the <b>extrapolated A3 and Acm lines</b>. There austenite is supersaturated with respect to both ferrite and cementite, so no pro-eutectoid phase forms (and bainite is avoided).</p>`,'feCh'],
+[1,'How do alloying elements affect the pearlite reaction?',`<ul><li><b>Shift A1</b>: Ni, Mn lower it (γ-stabilizers); Si, Cr, Mo raise it (α-stabilizers).</li><li><b>Delay</b> the reaction (all except Co).</li><li><b>Partition</b>: carbide formers (Mn, Cr, Mo) go to cementite; Si, Ni, Co to ferrite.</li><li>Cr gives finer pearlite, Mn coarser.</li></ul>`],
+[1,'Full annealing vs normalizing: temperatures, cooling, result.',`<ul><li><b>Full annealing</b>: 20–50 °C above Ac3 (hypo) or between Ac1 and Acm (hyper); furnace cooling 5–30 °C/h (air below ≈300 °C) → coarse ferrite + pearlite, <b>softest condition</b>.</li><li><b>Normalizing</b>: 40–80 °C above Ac3 (hypo) or between Ac1 and Acm (hyper), ≈780–930 °C; <b>still air</b> 10–50 °C/min → finer, more homogeneous structure, higher strength.</li><li>Hold just long enough to equalize T; don't overheat (grain coarsening).</li><li>Normalizing refines grain via α → γ → α, removes Widmanstätten structures of forgings, mitigates banding.</li></ul>`,'feCa'],
+[1,'Lever rule for a hypo-eutectoid steel: pro-eutectoid ferrite and pearlite at 0.40 %C?',`<span class="f">%α<sub>pro</sub> = (0.77 − C₀)/(0.77 − 0.02) &nbsp; %P = (C₀ − 0.02)/(0.77 − 0.02)</span><p>C₀ = 0.40: %α = 0.37/0.75 ≈ <b>49 %</b>, %P ≈ <b>51 %</b>.</p><p>Faster cooling gives <b>less pro-eutectoid ferrite</b> than predicted and "diluted" pearlite (lower mean C).</p>`],
+[1,'What controls the strength of ferrite–pearlite steels?',`<ul><li><b>C &gt; 0.3 %</b>: pearlite controls strength; finer spacing → higher strength (Hall–Petch-type).</li><li><b>C &lt; 0.3 %</b>: yield strength set by ferrite grain size and solid solution; pearlite raises UTS (it work-hardens more).</li><li>Pearlite lowers toughness and ductility (raises the ductile–brittle transition).</li></ul>`],
+[1,'Fully pearlitic applications: rails and patented wire.',`<ul><li><b>Rails</b>: head-hardened; spacing refined by Cr, Mo, V, Si and hyper-eutectoid compositions.</li><li><b>Patented wire</b>: near-eutectoid steel, transformed isothermally at ≈450 °C (spacing ≈100 nm), cold drawn up to ≈98 % reduction → <b>UTS &gt; 2 GPa</b>, the highest usable strength among steel products.</li></ul>`],
+[1,'Upper vs lower bainite: temperature, carbide location, properties.',`<ul><li><b>Upper</b> (≈350–450 °C): laths nucleated at grain boundaries, in packets; C rejected into residual austenite → <b>cementite between laths</b>. Coarser, lower toughness.</li><li><b>Lower</b> (≈250–350 °C): plates under high driving force; C diffusivity too low for long-range partitioning → <b>carbides inside the plates</b>. Fine dispersion → better strength/toughness.</li><li>Upper bainite is hierarchical like lath martensite: prior γ grain → packets (K–S) → blocks.</li></ul>`,'bainite'],
+[1,'Bainite mechanism: analogies with pearlite and martensite; current view.',`<ul><li><b>Like pearlite</b>: overall composition change, C diffusion needed, fraction grows with time at constant T.</li><li><b>Like martensite</b>: forms only below <b>Bs</b>; incomplete just below Bs; fraction increases as T falls to Bf.</li><li><b>Current view</b>: bainitic ferrite grows <b>displacively</b> (no diffusion of Fe and substitutionals, para-equilibrium), supersaturated in C; carbon then partitions into residual austenite.</li></ul><span class="f">Bs (°C) = 830 − 270·C − 90·Mn − 37·Ni − 70·Cr − 83·Mo (Steven &amp; Haynes)</span>`],
+[1,'What is the incomplete-reaction phenomenon of bainite?',`<p>Each new plate grows from C-enriched austenite with lower driving force. The reaction <b>stops when austenite carbon reaches the T₀′ curve</b> (zero driving force for diffusionless transformation), before the para-equilibrium Ae3′ composition. So the maximum bainite fraction <b>increases as T decreases</b>.</p>`,'incomplete'],
+[1,'Why do Si and Al give carbide-free bainite?',`<p>Substitutionals don't partition, so their effect is thermodynamic. Si and Al are almost insoluble in cementite: para-cementite inheriting them has a <b>high free energy</b> → cementite suppressed → <b>bainitic ferrite + C-enriched retained austenite</b>.</p>`],
+[1,'How do alloying elements shape the TTT diagrams of alloy steels?',`<ul><li>Carbide formers (Cr, Mo, W, V) separate pearlite and bainite C-curves, with a <b>bay</b> of very stable austenite between them.</li><li>Cr–Ni–Mo / Cr–Ni–W, 0.15–0.25 %C: very stable γ in the pearlite range, unstable in the bainite range → pearlite may be absent.</li><li>High-Cr steels: bainite pushed toward the martensite range. Austenitic steels: Ms below RT, no pearlite/bainite.</li></ul>`],
+[1,'Pearlite vs bainite in one comparison.',`<ul><li><b>Morphology</b>: alternating α + Fe₃C lamellae vs ferrite laths/plates with inter- or intra-lath carbides.</li><li><b>Growth</b>: cooperative, side by side vs ferrite first, carbides later.</li><li><b>Mechanism</b>: fully diffusive (reconstructive) vs displacive with C diffusion (para-equilibrium).</li><li><b>Substitutional partitioning</b>: yes (partial) vs no.</li><li><b>Completion</b>: below Ar1, 100 % vs between Bs and Bf, incomplete.</li></ul>`],
+[2,'What are the characteristic features of a martensitic transformation?',`<ul><li><b>Diffusionless</b>: no composition change.</li><li>Needs a <b>minimum undercooling</b>: starts at Ms.</li><li>Generally <b>athermal</b>: fraction depends on T, not time; proceeds on cooling by nucleation of new plates.</li><li><b>Extremely fast</b> growth (approaching the speed of sound).</li><li>Atoms move <b>cooperatively</b> over less than an interatomic distance ("military" transformation).</li></ul><p>Key for Q&amp;T, martensitic stainless, maraging, TRIP, dual-phase steels and shape-memory alloys.</p>`],
+[2,'What is T₀, and why do martensitic transformations need a large driving force?',`<p><b>T₀</b>: austenite and martensite <b>of the same composition</b> have equal free energy. Martensite forms only below T₀, which lies below the equilibrium solvus → more driving force than diffusive transformations, because <b>strain and interface energy</b> must be paid.</p><span class="f">ΔG<sup>γ→α′</sup>(Ms) ≈ ΔH<sup>γ→α′</sup> · (T₀ − Ms)/T₀</span>`],
+[2,'Ms, Mf and the Koistinen–Marburger equation.',`<ul><li><b>Ms</b>: first plates form. <b>Mf</b>: below it no further martensite forms (not necessarily 100 %).</li></ul><span class="f">f = 1 − exp[−0.011 · (Ms − T)]</span><p>50 % martensite needs ≈63 °C below Ms; 90 % needs ≈209 °C.</p>`,'km'],
+[2,'Microstructural features of martensite: habit plane and surface relief.',`<ul><li>Defined <b>orientation relationship</b> with parent austenite.</li><li>Each plate makes a <b>shape change</b> → surface tilting on a polished surface.</li><li>Shape change = shear parallel to the habit plane + dilatation normal to it.</li><li>The <b>habit plane is invariant</b>: undistorted and unrotated (e.g. {225} for 0.45–1.4 %C).</li><li>New plates nucleate from existing ones; completion is rare because plate strains build back-stresses in the remaining austenite.</li></ul>`],
+[2,'Bain model: what does it explain and what is its limit?',`<ul><li>fcc can be seen as a <b>bct cell with c/a = √2</b>.</li><li>A homogeneous deformation, ≈<b>−20 % along z</b> and <b>+12 % along x, y</b>, gives the bcc/bct cell with minimal atomic displacements.</li><li><b>Limit</b>: Bain strain alone leaves <b>no undistorted plane</b> (only a cone of unextended directions) → cannot explain the invariant habit plane.</li></ul>`,'bain'],
+[2,'Phenomenological theory (Wechsler–Lieberman–Read): the three components.',`<ol><li><b>Bain distortion</b>: creates the new lattice.</li><li><b>Lattice-invariant shear</b> (slip or twinning): no structure change, but with Bain gives an undistorted plane.</li><li><b>Rigid-body rotation</b>: brings that plane back to its original orientation.</li></ol><p>Evidence: internally <b>slipped</b> (high dislocation density) or internally <b>twinned</b> martensite.</p>`],
+[2,'In–Tl vs Fe–Ni: compare the two reference systems.',`<ul><li><b>In–Tl</b> (small volume change): one planar front crossing the crystal, jerky; slightly increasing undercooling; hysteresis ≈2 K; fully reversible.</li><li><b>Fe–Ni</b> (large volume change): many small lens plates, each full-size almost instantly; proceeds only by new nucleation at lower T; huge hysteresis (Ms ≈ −30 °C, As ≈ 390 °C); not thermoelastic; <b>burst</b> (≈25 % at once, autocatalysis); partial isothermal transformation.</li></ul>`,'hyst'],
+[2,'What is thermal stabilization? Where does martensite nucleate?',`<ul><li>Interrupting cooling between Ms and Mf stops the transformation; on resuming, <b>extra undercooling</b> is needed. Same on heating between As and Af.</li><li>Nucleation is <b>heterogeneous</b>, at highly strained sites ("strain embryos").</li></ul>`],
+[2,'How do applied stresses affect Ms?',`<p>A stress adds a <b>mechanical driving force U′</b>: martensite forms above Ms when ΔG<sub>chem</sub>(T₁) + U′ = ΔG<sub>chem</sub>(Ms).</p><ul><li><b>Tension and shear</b> on a habit plane raise Ms.</li><li><b>Uniaxial compression</b> raises it less (normal component opposes expansion).</li><li><b>Hydrostatic pressure lowers Ms</b> (martensite forms with volume increase).</li><li>Plates near the max-shear plane (≈45°) form first → oriented microstructure.</li></ul>`],
+[2,'Stress-assisted vs strain-induced martensite; what is Md?',`<ul><li>From Ms to <b>Ms<sup>σ</sup></b> the required stress rises linearly with T, below the austenite yield stress → <b>stress-assisted</b>.</li><li>Above Ms<sup>σ</sup>, plastic deformation creates new nucleation sites; the required stress falls below the extrapolated line → <b>strain-induced</b>.</li><li><b>Md</b>: highest T at which deformation can produce martensite (Ad for the reverse). Fe–Ni: Ms − As ≈ 420 °C but Md − Ad ≈ 100 °C.</li></ul>`,'sasi'],
+[2,'Thermoelastic vs non-thermoelastic martensite.',`<ul><li><b>Elastic accommodation</b>: interface stays mobile; plates grow on cooling, shrink on heating → <b>thermoelastic</b>, small hysteresis (Au–Cd, Cu–Zn, Ni–Ti).</li><li><b>Plastic accommodation</b>: interface pinned by dislocations; austenite must re-nucleate on heating → large Ms–As hysteresis (Fe–Ni, steels).</li></ul>`],
+[2,'Pseudoelasticity vs shape-memory effect.',`<ul><li><b>Pseudoelasticity</b>: deformation above Af gives <b>stress-induced martensite</b> that reverts on unloading → fully recoverable strain up to ≈9 %.</li><li><b>Shape memory</b>: deformation below Ms by <b>reorientation of martensite variants</b>; heating above Af restores the parent phase and shape.</li></ul>`,'superel'],
+[3,'Why is Fe–C martensite tetragonal?',`<ul><li>Interstitial radii: fcc octahedral 0.052 nm, tetrahedral 0.028 nm; bcc octahedral <b>0.019 nm</b>, tetrahedral 0.036 nm; C ≈ 0.08 nm.</li><li>In bcc, C sits in <b>octahedral</b> sites though smaller: only <b>two nearest Fe atoms</b> (along ⟨100⟩, elastically soft) are displaced → tetragonal distortion.</li><li>All C inherited on the <b>same octahedral sub-lattice</b> → whole lattice bct; <b>c/a rises linearly with %C</b>.</li></ul><p>That is why Fe–C martensite is exceptionally hard.</p>`],
+[3,'What happens as carbon content increases in a quenched steel?',`<ul><li>c/a increases.</li><li><b>Ms and Mf fall</b>.</li><li>Hardness and hardenability increase.</li><li>Twinned (<b>plate</b>) martensite is promoted.</li><li><b>More retained austenite</b>.</li></ul>`,'msC'],
+[3,'What else lowers Ms besides carbon?',`<ul><li>Nearly all dissolved alloying elements — <b>Co and Al are exceptions</b>. Their effect on RA follows their effect on Ms.</li><li><b>Austenitizing temperature</b>: more dissolved C and alloy → lower Ms.</li><li><b>Finer prior austenite grain</b>: strain accommodation is harder → lower Ms.</li></ul>`],
+[3,'Lath vs plate martensite.',`<ul><li><b>Lath</b>: &lt; 0.6 %C (high Ms); <b>slip</b>; parallel laths in blocks and packets; high dislocation density; thin inter-lath RA films; <b>tougher</b>.</li><li><b>Plate</b>: &gt; 1 %C (low Ms); <b>twinning</b>; non-parallel lenticular plates with twinned midrib; irrational habit plane; blocky RA in large amounts; <b>hard, brittle, microcracks</b>.</li><li>Mixed between 0.6 and 1 %C.</li></ul>`,'lathplate'],
+[3,'Where does martensite hardness come from, and why does it flatten at high %C?',`<ul><li>Carbon: tetragonal distortion, interstitial solid solution, very high defect density.</li><li>At high %C the quenched steel's hardness <b>flattens or drops</b> because of <b>retained austenite</b>.</li></ul>`,'hardC'],
+[3,'Contributions to the strength of lath martensite (Norström).',`<span class="f">σ<sub>y</sub> = σ₀ + σ<sub>i</sub> + k<sub>y</sub>·d<sup>−½</sup> + k<sub>s</sub>·D<sup>−½</sup> + αGb·[ρ₀ + K·(%C)]<sup>½</sup></span><ul><li>σ₀ Peierls; σ<sub>i</sub> substitutional solution: small direct effect, important indirectly (grain size, Ms, hardenability, RA).</li><li>d lath width, D packet size: Hall–Petch from prior γ grain → packets, blocks, laths.</li><li>Dislocation term rises with %C; interstitial C is the <b>dominant</b> contribution.</li><li>Plus precipitation (after tempering) and C segregation to defects (auto-tempering).</li></ul>`],
+[3,'Why do quench distortion and quench cracks occur?',`<ul><li>γ → α′ gives ≈<b>+4 % volume</b> (1 %C steel).</li><li>Thermal contraction and transformation expansion are <b>not simultaneous</b> across the section → internal stresses, warping, cracks.</li><li>The <b>surface transforms first</b>; later the core expands against the hard surface, which goes into <b>tension</b>.</li><li>Favoured by large sections + severe quench, sharp section changes, brittle high-C martensite.</li></ul>`],
+[4,'What is the as-quenched microstructure and why must it be tempered?',`<ul><li>Martensite (hard, brittle, metastable) + retained austenite (soft, metastable → dimensional instability) + possibly undissolved carbides.</li><li>Plus <b>quench stresses</b>: thermal and transformation.</li><li>Tempering = thermally activated multi-stage evolution from (α′ + γR) toward (α + carbides); stages overlap.</li></ul>`],
+[4,'List the stages of tempering with their temperatures.',`<ul><li><b>0</b> (during quench / RT): C segregation to dislocations and lath boundaries, clustering.</li><li><b>1</b> (&lt; 250 °C): <b>ε-carbide</b> in steels &gt; 0.2 %C; loss of tetragonality.</li><li><b>2</b> (200–300 °C): <b>retained austenite → ferrite + cementite</b>.</li><li><b>3</b> (250–350 °C): ε replaced by <b>cementite</b>; matrix → ferrite.</li><li><b>4</b> (&gt; 300–400 °C up to A1): coarsening and spheroidization, recovery, recrystallization.</li><li><b>5</b> (500–550 °C, alloy steels): <b>secondary hardening</b> by Mo₂C, V₄C₃, W and Cr carbides.</li></ul>`,'stages'],
+[4,'Why is the first tempering stage suppressed in low-carbon steels?',`<p>Below ≈0.2 %C, Ms is high and nearly all carbon <b>segregates to defects during quenching</b> (auto-tempering). Above 0.2 %C, the carbon available for ε-carbide is the total minus ≈0.2 %.</p>`],
+[4,'Tempering curve: plain-carbon vs carbide-former-rich steels.',`<ul><li>Plain-carbon: <b>continuous softening</b>.</li><li>Steels rich in Cr, Mo, V, W: <b>plateau or secondary-hardening peak at ≈500–550 °C</b>.</li><li>Alloying elements slow cementite coarsening and recovery (tempering resistance).</li></ul>`,'tcurve'],
+[4,'Tempered martensite embrittlement (TME): range, cause, remedies.',`<ul><li><b>260–370 °C</b>, even in clean steels; fracture transgranular w.r.t. prior γ (or along lath boundaries).</li><li>Cause: <b>cementite films at lath boundaries</b> from decomposed inter-lath RA (and inside laths); they coarsen and crack.</li><li>Low-C martensite can be tougher untempered.</li><li>Remedies: avoid the range; ≈0.5 % Mo; Si. Bainite is less sensitive.</li></ul>`,'tough'],
+[4,'Temper embrittlement (TE): range, cause, remedies.',`<ul><li>≈<b>400–600 °C</b>, or slow cooling through it.</li><li><b>P, Sb, Sn, S (As)</b> segregate to prior γ grain boundaries → <b>intergranular fracture</b>.</li><li>Remedies: cleaner steel, ≈0.5 % Mo (ties up P), <b>fast cooling after tempering</b>.</li></ul>`],
+[4,'Why are tool and high-speed steels tempered 2–3 times?',`<ul><li>At 500–550 °C martensite precipitates secondary carbides.</li><li>RA also precipitates carbides, <b>loses C and alloy → its Ms rises</b> → it becomes <b>fresh martensite on cooling</b>.</li><li>The next cycle tempers that fresh martensite → <b>multiple tempering is mandatory</b>.</li></ul>`],
+[4,'Hot-work tool steels: why temper at ≈600 °C, and what does prolonged tempering do?',`<ul><li>≈600 °C, beyond the secondary peak: adequate hardness with <b>high toughness</b>.</li><li>Prolonged: Mo₂C needles along ⟨100⟩, V₄C₃ plates on {100} → spheroidized cementite, recovered sub-grains → recrystallized ferrite. Many carbides resist this.</li><li>Q&amp;T structural steels: <b>EN 10083</b>.</li></ul>`],
+[5,'Heat treatment: definition, three phases, parameters, side effects.',`<ul><li>Solid-state thermal sequence for a target microstructure.</li><li><b>Heating</b>: rate, preheating, atmosphere. <b>Soaking</b>: T, time, atmosphere. <b>Cooling</b>: rate (medium), interruptions (martempering, austempering).</li><li>Side effects: <b>distortion</b>, surface modification, residual stresses.</li><li>Atmospheres: air, protective, active (thermochemical).</li></ul>`],
+[5,'Production route of a tool steel.',`<p>Steelworks → <b>soft annealing</b> (spheroidized carbides: best machinability) → machining → <b>stress relieving</b> → <b>preheating → austenitizing → quenching → multiple tempering</b>.</p><p>Preheating limits thermal stresses in these low-conductivity steels.</p>`],
+[5,'Austenitizing a tool steel: K1 and K2 carbides, and the trade-off.',`<ul><li>"Intercritical" for carbides: <b>γ + undissolved K1</b>, which pin grain boundaries.</li><li>Higher T: more C and alloy dissolved → higher hardness and secondary hardening, <b>more RA</b>, but <b>grain coarsening</b>.</li><li>Slow cooling: <b>K2 at γ grain boundaries</b>, possibly bainite → lower toughness.</li></ul>`],
+[5,'Cooling parameter λ: how does the medium change the microstructure of large sections?',`<span class="f">λ = t<sub>800–500</sub> / 100 s (read on the CCT diagram)</span><p>Slower quench → more bainite and grain-boundary carbides → <b>lower toughness</b>, from surface to core of large H13 blocks; ESR steel performs better.</p>`,'lambda'],
+[5,'Quench stresses and distortion: origin, compromise, cooling options.',`<ul><li>Fast cooling → gradients → residual stresses; distortion when stresses are <b>non-uniform</b> (shaft with a keyway bends; uneven cooling).</li><li>Quench rate is a <b>compromise</b>: fast enough for microstructure, slow enough for distortion.</li><li>Options: water, oil, polymer, salt bath; <b>press quenching</b>; vacuum + <b>gas quenching</b> (N₂, Ar, He, H₂); induction.</li></ul>`],
+[5,'What affects heating rate and uniformity?',`<ul><li>Furnace type (salt bath much faster than muffle), preheated or not, part size and thermal properties.</li><li>In a loaded basket, central parts see a different cycle; large furnaces are harder to keep uniform.</li></ul>`],
+[6,'Phase-diagram requirements for precipitation hardening; examples.',`<ol><li>Appreciable <b>maximum solid solubility</b> (several %).</li><li>Solubility <b>decreasing rapidly with temperature</b>.</li></ol><p>Cu–Be, Al 2xxx/6xxx/7xxx, Mg alloys, Ni superalloys, PH stainless and maraging steels.</p>`],
+[6,'The two steps of a precipitation-hardening treatment.',`<ol><li><b>Solution treatment</b> in the single-phase field, then <b>quench</b> → supersaturated solid solution (SSSS).</li><li><b>Ageing</b> in the two-phase field: artificial or natural (RT) → fine precipitates.</li></ol>`,'ageDiag'],
+[6,'Precipitation sequence in Al–Cu; why transition phases form first.',`<span class="f">SSSS → GP I → GP II / θ″ (coherent) → θ′ (semi-coherent) → θ CuAl₂ (incoherent) → coarsening</span><ul><li>GP I: 2-D discs, fully coherent, very low interfacial energy. GP II (θ″): 3-D ordered.</li><li>Transition phases have a <b>lower nucleation barrier ΔG*</b> thanks to coherency.</li><li>Full sequence only <b>below the GP-zone solvus</b>; max hardening needs prior GP zones.</li></ul>`],
+[6,'Coherent, semi-coherent, incoherent: misfit and critical radius.',`<ul><li>Coherent: matrix structure. Incoherent: different structure, high-energy interface.</li><li>Misfit:<span class="f">δ = (a<sub>β</sub> − a<sub>α</sub>)/a<sub>α</sub></span></li><li>Coherent up to <b>r<sub>crit</sub> ∝ 1/δ</b>; then misfit dislocations (semi-coherent → incoherent).</li></ul>`],
+[6,'Ageing curves: effect of composition, temperature and time.',`<ul><li>More solute → higher hardness, faster kinetics.</li><li>A T of maximum precipitation rate exists (C-curve).</li><li>Higher T → peak <b>sooner but lower</b>; overageing when coherency is lost and particles coarsen.</li><li>Natural ageing: days; sometimes higher peak, no overageing.</li><li><b>Deformation before ageing</b> → finer dispersion → strongest alloys.</li></ul>`,'ageCurves'],
+[6,'When dislocations cut coherent particles, which contributions act?',`<ul><li><b>Coherency</b>: misfit strain field.</li><li><b>Chemical</b>: new particle/matrix interface.</li><li><b>Order</b>: anti-phase boundary → superdislocations.</li><li><b>Stacking fault</b>: different SFE.</li><li><b>Modulus</b>: local G (minor).</li></ul>`],
+[6,'Dislocation–obstacle interaction: critical stress and breaking angle.',`<span class="f">F<sub>m</sub> = 2T·cos(φ<sub>c</sub>/2), &nbsp; τ<sub>c</sub> ≈ (Gb/L)·cos(φ<sub>c</sub>/2)</span><ul><li>T ≈ αGb² (α = 0.5–1); L spacing; φ<sub>c</sub> breaking angle.</li><li>Strong φ<sub>c</sub> ≈ 0–60°; intermediate ≈90°; weak ≈180°.</li><li>Smaller L, stronger obstacles → higher τ<sub>c</sub>.</li></ul>`],
+[6,'Orowan bypass: when does it happen and what does it leave?',`<p>Impenetrable, incoherent particles: <b>φ<sub>c</sub> = 0</b>, the dislocation bows around them and leaves <b>loops</b>.</p><span class="f">τ<sub>Orowan</sub> ≈ Gb / L</span><p>L grows as particles coarsen at constant volume fraction.</p>`,'loops'],
+[6,'Why does peak hardness match the cutting → Orowan transition?',`<ul><li><b>Under-aged</b>: small coherent particles cut; stress <b>rises with r</b>.</li><li><b>Over-aged</b>: coarse particles bypassed; stress <b>falls as spacing grows</b>.</li><li>The peak is where the two cross.</li></ul>`,'cutOro'],
+[6,'Ostwald ripening: driving force and consequences.',`<ul><li>Total interfacial energy is not minimal → large particles grow at the expense of small ones.</li><li><b>Gibbs–Thomson</b>: solute next to a particle rises as r falls → flux from small to large.</li><li><b>r³ ∝ t</b>; fewer particles.</li><li>Overageing, loss of grain-boundary pinning.</li></ul>`,'ostwald'],
+[7,'Why surface engineering, and which criteria select a treatment?',`<ul><li>Wear, friction, corrosion, oxidation, thermal fatigue. <b>Bulk carries load and toughness</b>, surface resists attack.</li><li>Criteria: <b>surface hardness</b>, <b>depth / thickness</b>, <b>treatment temperature</b> (distortion), <b>cost</b> vs value (C &lt; P &lt; V).</li></ul>`],
+[7,'Gears: where is the critical stress, and what is the design rule?',`<ul><li>Hertz: max shear <b>below the surface</b>, τ<sub>max</sub> ≈ 0.3·p₀ at ≈0.78·a. Example: p<sub>max</sub> = 1234 MPa → τ<sub>max</sub> ≈ 371 MPa at ≈162 µm.</li><li>Damage: <b>rolling contact fatigue</b> (pitting).</li><li>Strength profile must stay <b>above the applied stress at every depth</b>:<span class="f">σ<sub>y</sub>(z) ≈ HV(z) / B &nbsp; (B ≈ 3–3.5)</span></li><li>Thin film is not enough → <b>carburizing</b> (nitriding for lower stresses, or duplex).</li></ul>`,'hertz'],
+[7,'Cam–tappet (sliding, low load): which treatment and why?',`<ul><li>Stresses at the <b>very surface</b>; μ = μ<sub>adhesion</sub> + μ<sub>abrasion</sub>; scuffing, adhesion, abrasion.</li><li><b>Nitrocarburizing</b> (millions of low-value parts) or <b>PVD</b> (few high-value parts).</li></ul>`],
+[7,'Families of surface treatments and general trends.',`<ul><li><b>No composition change</b>: flame, induction, laser; shot peening.</li><li><b>Thermochemical</b>: carburizing, carbonitriding (austenite + quench); nitriding, nitrocarburizing (ferrite, no quench).</li><li><b>Coatings</b>: hard Cr, chemical Ni, thermal spray, weld overlays, CVD TiC, PVD TiN.</li><li>High T: deep but distorting; coatings: thin and hard.</li></ul>`,'smap'],
+[8,'What is carburizing?',`<p>Surface <b>C enrichment of a low-C steel in the austenitic field, then quench</b>; hardening by high-C martensite. Depth <b>0.5–1.5 mm</b> (up to 3+). Gas, low-pressure, plasma, salt bath, pack.</p>`],
+[8,'Why carburize at 900–950 °C, above A3?',`<ul><li>Austenite dissolves much C; homogeneous diffusion.</li><li>A1–A3: ferrite + austenite → non-uniform diffusion, long times.</li><li>Below A1: ferrite saturates, grain-boundary cementite blocks diffusion.</li></ul>`],
+[8,'Gas carburizing atmosphere: which reactions?',`<p>Endothermic carrier (CO, H₂, N₂) + hydrocarbon (CH₄, C₃H₈).</p><span class="f">CO + H₂ ⇄ [C] + H₂O<br>CH₄ ⇄ [C] + 2H₂<br>CH₄ + H₂O → CO + 3H₂ (regeneration)</span><p>a<sub>C</sub> ∝ p<sub>CO</sub>·p<sub>H₂</sub>/p<sub>H₂O</sub> and ∝ p<sub>CH₄</sub>/p<sub>H₂</sub>².</p>`],
+[8,'What controls the carbon profile and case depth?',`<p><b>Temperature, time, carbon potential</b>. Depth ∝ <b>√t</b> (4× time → 2× depth).</p>`,'cprof'],
+[8,'Carburizing steels (EN 10084): why low C, alloyed, fine-grained?',`<ul><li><b>&lt; 0.2 %C</b>: tough core, strong C gradient.</li><li><b>Alloyed</b> (Cr, Cr–Mo, Ni–Cr, Ni–Cr–Mo, Mn, B): hardenability → <b>milder quench</b>, less distortion; up to ≈2× effective depth.</li><li>Cr, Mo, W favour C uptake; Ni, Si, Al don't. Beyond ≈0.5 %C hardness falls (RA).</li><li><b>Fine-grained (Al-killed)</b>: long time at high T.</li></ul>`],
+[8,'Quenching after carburizing: direct, single, double.',`<ul><li><b>Direct</b>: slight T drop, then quench. Cheapest; risk of coarse grain, more RA.</li><li><b>Single</b>: cool to RT, re-austenitize below Acm of case, quench → finer grain, fine globular cementite.</li><li><b>Double</b>: 850–900 °C (refines core), then 780–820 °C (refines case). <b>Highest distortion</b>.</li><li>Isothermal / intermediate anneal: low cracking risk, rarely used.</li><li>Possible because case and core have <b>very different A3</b>.</li></ul>`,'routes'],
+[8,'What is done right after quenching a carburized part?',`<p>Low-temperature tempering <b>150–200 °C, &gt; 2 h</b>, air cool: tetragonal → cubic martensite, lower stresses, tougher case.</p>`],
+[8,'Microstructure and hardness profile: effective vs total case depth.',`<ul><li>Case: high-C plate martensite + RA (+ carbides). Core: low-C lath martensite (or bainite/ferrite).</li><li>Surface hardness = f(%C, %RA, hardenability).</li><li><b>Effective case depth</b>: hardness = <b>550 HV</b>.</li><li><b>Total case depth</b>: hardness = core hardness.</li></ul>`,'carbHV'],
+[8,'Why does a carburized case have compressive residual stresses?',`<p>The high-C case (lower Ms) <b>transforms last</b> and expands against the transformed core → <b>compression</b> → better fatigue. Cryogenic treatment transforms RA and increases it.</p>`],
+[8,'Typical carburizing defects.',`<ul><li>Over-carburized corners: carbide networks, excessive RA.</li><li><b>Intergranular oxidation</b> (Si, Mn, Cr at grain boundaries).</li><li>Coarse brittle martensite.</li><li>Excessive retained austenite.</li></ul>`],
+[8,'Carbonitriding vs carburizing.',`<ul><li>NH₃ added: <b>C + N together</b>.</li><li>N stabilizes austenite → <b>better hardenability</b> (milder quench, plain-C and sintered steels) but lower Ms, more RA; better tempering resistance.</li><li><b>815–900 °C</b> (higher: NH₃ dissociates too fast → excess N, RA, porosity). Case &lt; 0.5 mm.</li></ul>`],
+[9,'Nitriding: principle and benefits.',`<ul><li>N enrichment in <b>ferrite, 500–590 °C</b> on <b>Q&amp;T</b> steels.</li><li><b>No quench</b> → minimal distortion; hardening by solution + <b>nitrides</b>.</li><li>Hardness, wear, fatigue (compressive stresses), thermal stability, some corrosion resistance.</li></ul>`],
+[9,'Gas nitriding: nitriding potential and Lehrer diagram.',`<span class="f">NH₃ ⇄ [N] + 3/2 H₂ &nbsp; K<sub>N</sub> = p<sub>NH₃</sub> / p<sub>H₂</sub><sup>3/2</sup> &nbsp; a<sub>N</sub> = K(T)·K<sub>N</sub></span><ul><li>K<sub>N</sub> controlled via ammonia dissociation in the exhaust.</li><li><b>Lehrer</b> (T vs K<sub>N</sub>): stable surface phase α, γ′, ε of pure iron.</li><li>Limits: surface equilibrium only, <b>no kinetics</b>, ignores C and alloying.</li></ul>`,'lehrer'],
+[9,'Microstructure of a nitrided steel: the three zones.',`<ul><li><b>Compound ("white") layer</b>, few–20 µm: ε-Fe₂₋₃N (hcp, 7.8–11.3 % N, up to ≈4 % C) and/or γ′-Fe₄N (fcc, 5.7–6.1 % N). Porous outer part; inert to Nital; hard, low friction, but <b>brittle if thick or two-phase</b>.</li><li><b>Diffusion layer</b> 0.1–0.5 mm: N in solution + fine Cr, Al, Mo, V, Ti nitrides; carries load, fatigue strength.</li><li><b>Core</b>: tempered martensite, tempered <b>above the nitriding T</b>.</li></ul>`,'layers'],
+[9,'Nitriding kinetics and nitridability.',`<ul><li>Depth <b>D<sub>N</sub> = k(T)·√t</b>; compound layer = f(T, t, K<sub>N</sub>), parabolic.</li><li>Al, Cr, Mo, V <b>raise hardness, reduce depth</b> (trap N).</li><li>Low-alloy: deep, moderate. High-alloy: shallow, very hard, steep.</li><li>EN 10085: Cr–Mo(–V), Cr–Al–Mo; also Q&amp;T, hot-work, HSS.</li></ul>`],
+[9,'Plasma (ion) nitriding: pros and cons.',`<ul><li>Part = cathode of a glow discharge in N₂/H₂.</li><li><b>Pros</b>: control of compound layer (ε, γ′ or none), low porosity, fewer carbonitrides, lower T, masking, no ammonia, low energy, stainless and PM.</li><li><b>Cons</b>: size/productivity, dense loads, <b>edge effect</b>, poor penetration in holes.</li></ul>`],
+[9,'Nitriding performance examples.',`<ul><li><b>Extrusion screws</b>: plasma beats gas (fewer grain-boundary carbonitrides).</li><li><b>Duplex</b> nitriding + PVD: load support for the coating → much lower wear.</li><li><b>Die-casting dies</b>: crack length ∝ total case depth → <b>shallow case, no compound layer</b>.</li></ul>`],
+[9,'Nitrocarburizing and post-oxidation.',`<ul><li>N + C (Tenifer/Tufftride, Nitemper, plasma); <b>≈570 °C, 30 min–4 h</b> vs 500–510 °C and tens of hours for gas nitriding.</li><li>Target: <b>single-phase ε layer</b>; porous zone holds lubricant.</li><li><b>Post-oxidation ≈450 °C</b>: 1–2 µm Fe₃O₄ → corrosion resistance, black finish.</li></ul>`],
+[9,'Carburizing vs nitriding, point by point.',`<table class="stack"><thead><tr><th></th><th>Carburizing</th><th>Nitriding</th></tr></thead><tbody><tr><td>Temperature</td><td>900–950 °C (austenite)</td><td>500–590 °C (ferrite)</td></tr><tr><td>Hardening</td><td>High-C martensite after quench</td><td>Nitrides + compound layer, no quench</td></tr><tr><td>Case depth</td><td>0.5–1.5 mm and more</td><td>0.1–0.5 mm</td></tr><tr><td>Surface hardness</td><td>≈700–850 HV</td><td>800–1200 HV</td></tr><tr><td>Distortion</td><td>Significant</td><td>Minimal</td></tr><tr><td>Thermal stability</td><td>Softens above ≈200 °C</td><td>Stable to ≈500 °C</td></tr><tr><td>Best for</td><td>High contact loads (gears, bearings)</td><td>Sliding wear, low distortion, hot-work tools</td></tr></tbody></table>`]
+];
+const cnt={};
+const C=RAW.map(r=>{cnt[r[0]]=(cnt[r[0]]||0)+1;return{id:r[0]+'-'+cnt[r[0]],ch:r[0],q:r[1],a:r[2],fig:r[3]};});
+const BY={};C.forEach(c=>BY[c.id]=c);
+
+/* ---------- quiz data ---------- */
+const MQ=[
+[1,'Eutectoid composition of the Fe–Fe₃C system?',['0.77 %C','0.02 %C','2.11 %C','4.3 %C']],
+[1,'Maximum carbon solubility in austenite?',['2.11 %','0.77 %','0.02 %','6.67 %']],
+[1,'A finer austenite grain makes the C-curve…',['shift left: lower hardenability','shift right: higher hardenability','stay unchanged','move to lower T only'],'More grain boundaries = more nucleation sites = larger k.'],
+[1,'In plain-carbon steel, pearlite growth is controlled by…',['volume diffusion of C in austenite','interface diffusion of substitutionals','diffusionless shear','grain-boundary diffusion of Fe'],'v = k·D_C·(ΔT)².'],
+[1,'In lower bainite, carbides are located…',['inside the ferrite plates','only between laths','at prior austenite grain boundaries','nowhere: it is carbide-free']],
+[1,'The bainite reaction stops when austenite carbon reaches…',['the T₀′ curve','the Ae3 curve','the Acm line','0.77 %C']],
+[1,'Which elements give carbide-free bainite?',['Si and Al','Cr and Mo','Mn and Ni','V and W']],
+[1,'Normalizing differs from full annealing mainly because cooling is…',['in still air','in the furnace','in oil','in water']],
+[2,'Koistinen–Marburger: how much undercooling below Ms gives ≈50 % martensite?',['≈63 °C','≈11 °C','≈209 °C','≈100 °C'],'ln 2 / 0.011 ≈ 63 °C.'],
+[2,'Which stress LOWERS Ms?',['hydrostatic pressure','uniaxial tension','shear on the habit plane','uniaxial compression'],'Martensite forms with volume increase: pressure opposes it.'],
+[2,'The Bain strain alone cannot explain…',['the invariant habit plane','the bct lattice','the fcc → bcc change','minimal atomic displacements']],
+[2,'Thermoelastic martensite has…',['elastic accommodation and small hysteresis','plastic accommodation and large hysteresis','diffusional growth','no shape change']],
+[2,'Md is…',['the highest T at which deformation can produce martensite','the martensite finish temperature','the temperature of 50 % martensite','the reverse transformation start']],
+[3,'In bcc iron, carbon occupies…',['octahedral sites','tetrahedral sites','substitutional sites','only grain boundaries'],'Only two nearest Fe atoms are displaced along ⟨100⟩.'],
+[3,'Plate (twinned) martensite is typical of…',['> 1 %C','< 0.2 %C','0.3–0.5 %C','pure iron']],
+[3,'Which element RAISES Ms?',['Co','Ni','Mn','Cr'],'Co and Al are the exceptions.'],
+[3,'Volume change γ → α′ for a 1 %C steel?',['about +4 %','about −4 %','about +12 %','zero']],
+[3,'Why does as-quenched hardness drop at very high %C?',['retained austenite','decarburization','auto-tempering','grain growth']],
+[4,'Temperature range of tempered martensite embrittlement?',['260–370 °C','400–600 °C','150–200 °C','600–700 °C']],
+[4,'Temper embrittlement is caused by…',['P, Sb, Sn segregating to prior γ grain boundaries','cementite films at lath boundaries','hydrogen','retained austenite']],
+[4,'Secondary hardening occurs at about…',['500–550 °C','150–250 °C','250–350 °C','above A1']],
+[4,'The transition carbide of the first tempering stage is…',['ε-carbide','Mo₂C','V₄C₃','M₂₃C₆']],
+[4,'Why are high-speed steels tempered several times?',['retained austenite becomes fresh martensite on cooling','to dissolve carbides','to refine the grain','to remove decarburization']],
+[5,'The cooling parameter λ is…',['t₈₀₀₋₅₀₀ / 100 s','t₈₀₀₋₅₀₀ × 100','the cooling rate at 700 °C','the time to reach Ms']],
+[5,'Soft annealing of a tool steel gives…',['spheroidized carbides in ferrite','fresh martensite','coarse pearlite + bainite','retained austenite']],
+[5,'K2 carbides form…',['at austenite grain boundaries during slow cooling','undissolved during austenitizing','during tempering','during forging']],
+[5,'Ø200 mm hot-work block cooled in air: core microstructure?',['mostly bainite (≈67 %)','≈95 % martensite','100 % pearlite','mostly retained austenite']],
+[6,'Correct precipitation sequence in Al–Cu?',['GP → θ″ → θ′ → θ','θ → θ′ → θ″ → GP','θ′ → GP → θ → θ″','GP → θ → θ′ → θ″']],
+[6,'The Orowan stress scales as…',['Gb / L','√r','1 / G','b / G']],
+[6,'Raising the ageing temperature makes the hardness peak…',['earlier and lower','later and higher','earlier and higher','unchanged']],
+[6,'Ostwald ripening kinetics:',['r³ ∝ t','r ∝ t','r² ∝ 1/t','r ∝ ln t']],
+[6,'A coherent particle stays coherent up to r_crit proportional to…',['1/δ','δ','δ²','√δ']],
+[7,'Hertzian line contact: τmax ≈ 0.3 p₀ at a depth of…',['0.78 a','0 (the surface)','2 a','0.1 a']],
+[7,'σy ≈ HV / B: what is B for metals?',['3–3.5','1','10','0.3']],
+[7,'Cam–tappet, millions of low-value parts: best choice?',['nitrocarburizing','carburizing + double quench','CVD TiC','induction hardening of the core']],
+[8,'Effective case depth after carburizing is where hardness equals…',['550 HV','the core hardness','700 HV','400 HV']],
+[8,'Typical carburizing temperature?',['900–950 °C','500–590 °C','727 °C','150–200 °C']],
+[8,'In a double quench, the second quench is from…',['780–820 °C, above A3 of the case','850–900 °C, above A3 of the core','950 °C','below A1']],
+[8,'Why is the carburized case in compression?',['the case transforms last and expands','the core transforms last','only thermal contraction','tempering at 180 °C']],
+[8,'Carbonitriding stays below ≈900 °C because above it…',['NH₃ dissociates too fast','carbon cannot diffuse','ferrite forms','Ms rises']],
+[9,'Nitriding temperature range?',['500–590 °C','850–950 °C','150–250 °C','700–800 °C']],
+[9,'Nitriding potential K_N equals…',['p(NH₃) / p(H₂)^1.5','p(H₂) / p(NH₃)','p(CO)·p(H₂) / p(H₂O)','p(CH₄) / p(H₂)²']],
+[9,'The core of a part to be nitrided must be tempered…',['above the nitriding temperature','below the nitriding temperature','at 200 °C','not at all']],
+[9,'Nitrocarburizing aims at a single-phase…',['ε compound layer','γ′ layer','martensitic case','Fe₃O₄ layer']],
+[9,'Die-casting dies (thermal fatigue) prefer…',['a shallow case without compound layer','a thick compound layer','a deep carburized case','no treatment']],
+[9,'Al, Cr, Mo, V in nitriding steels…',['raise hardness, reduce depth','reduce hardness, raise depth','raise both','have no effect']]
+];
+const TFQ=[
+[1,'CCT curves are shifted to lower temperatures and longer times than TTT curves.',true],
+[1,'Interstitial diffusion is slower than substitutional diffusion.',false,'It is orders of magnitude faster.'],
+[1,'Like pearlite, bainite always reaches 100 % at constant temperature.',false,'Between Bs and Bf the reaction is incomplete.'],
+[1,'Cr gives finer pearlite, Mn coarser.',true],
+[1,'Below 0.3 %C the pearlite fraction strongly raises the yield strength.',false,'Yield strength is set by ferrite grain size; pearlite raises UTS.'],
+[2,'Martensite formation is generally athermal: the fraction depends on temperature, not time.',true],
+[2,'Mf means 100 % martensite has formed.',false,'Only that no more martensite forms; austenite can remain.'],
+[2,'Fe–Ni martensite is thermoelastic.',false,'Plastic accommodation and huge hysteresis.'],
+[2,'Pseudoelasticity is obtained by deforming above Af.',true],
+[2,'In the shape-memory effect, deformation below Ms reorients martensite variants.',true],
+[3,'c/a of Fe–C martensite increases linearly with carbon.',true],
+[3,'A finer prior austenite grain raises Ms.',false,'It lowers Ms.'],
+[3,'Lath martensite is full of fine twins.',false,'High dislocation density; twins belong to plate martensite.'],
+[3,'In the typical quench-crack scenario the surface ends up in tension.',true],
+[4,'Plain-carbon steels show secondary hardening at 500–550 °C.',false,'Only steels rich in carbide formers.'],
+[4,'About 0.5 % Mo helps against temper embrittlement.',true],
+[4,'Fast cooling after tempering reduces temper embrittlement.',true],
+[4,'Below ≈0.2 %C almost all carbon segregates to defects during quenching.',true],
+[5,'A higher austenitizing temperature reduces retained austenite in a tool steel.',false,'More dissolved C and alloy → more RA.'],
+[5,'A slower quench of large H13 blocks increases bainite and lowers toughness.',true],
+[5,'Press quenching is used to limit distortion.',true],
+[6,'Precipitation hardening needs solubility that increases as temperature falls.',false,'Solubility must decrease with falling temperature.'],
+[6,'Transition phases form first because their nucleation barrier is lower.',true],
+[6,'Over-aged alloys are strengthened mainly by particle cutting.',false,'By Orowan bypass.'],
+[6,'Deformation before ageing gives a finer precipitate dispersion.',true],
+[7,'In heavily loaded rolling contacts the maximum shear stress is at the surface.',false,'Below it, at ≈0.78a.'],
+[7,'High-temperature surface treatments give deeper cases but more distortion.',true],
+[8,'Carburizing between A1 and A3 gives uniform, fast diffusion.',false,'Ferrite + austenite: non-uniform, slow.'],
+[8,'Carburized case depth grows roughly with √t.',true],
+[8,'Ni and Si favour carbon uptake in carburizing.',false,'Carbide formers (Cr, Mo, W) do.'],
+[8,'Intergranular oxidation is a typical gas-carburizing defect.',true],
+[9,'Nitriding is followed by quenching.',false,'No quench: that is why distortion is minimal.'],
+[9,'The Lehrer diagram gives kinetic information on layer growth.',false,'Only local equilibrium at the surface.'],
+[9,'Plasma nitriding penetrates holes and cavities poorly.',true],
+[9,'Post-oxidation at ≈450 °C forms Fe₃O₄ and improves corrosion resistance.',true],
+[9,'A nitrided case is stable to ≈500 °C, a carburized case softens above ≈200 °C.',true]
+];
+
+/* ---------- state & storage ---------- */
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let prog=load('pz-progress-v1',{});
+let G=Object.assign({xp:0,best:0,qs:{},rounds:0},load('pz-game-v1',{}));
+const saveG=()=>store('pz-game-v1',G);
+const st={view:'quiz',ch:0,mode:'all',shuf:false,i:0,open:false,order:null,quiz:null,armed:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+const LV=[[0,'Raw austenite'],[100,'Ferrite'],[250,'Pearlite'],[450,'Bainite'],[700,'Martensite'],[1000,'Tempered martensite'],[1400,'High-speed steel'],[1900,'Heat-treatment master']];
+const lvl=x=>{let i=0;while(i+1<LV.length&&x>=LV[i+1][0])i++;return i;};
+let toastT;
+const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1600);};
+const addXP=n=>{const a=lvl(G.xp);G.xp+=n;saveG();const b=lvl(G.xp);toast(b>a?'Level up: '+LV[b][1]+'!':'+'+n+' XP');};
+const stars=ch=>{const cs=C.filter(c=>c.ch===ch);const k=cs.filter(c=>prog[c.id]==='k').length/cs.length;const q=G.qs[ch];const acc=q&&q.n>=5?q.ok/q.n:0;const m=0.6*k+0.4*acc;return m>=0.9?3:m>=0.6?2:m>=0.3?1:0;};
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+/* ---------- quiz logic ---------- */
+const FIGQ=Object.keys(FN);
+const makeRound=ch=>{
+  const inCh=x=>!ch||x[0]===ch;let pool=[];
+  MQ.filter(inCh).forEach(m=>{const o=shuffle(m[2]);pool.push({t:'mcq',ch:m[0],p:m[1],o,a:o.indexOf(m[2][0]),x:m[3]||''});});
+  TFQ.filter(inCh).forEach(m=>pool.push({t:'tf',ch:m[0],p:m[1],o:['True','False'],a:m[2]?0:1,x:m[3]||''}));
+  C.filter(c=>c.fig&&FIGQ.includes(c.fig)&&(!ch||c.ch===ch)).forEach(c=>{const o=shuffle([FN[c.fig],...shuffle(FIGQ.filter(f=>f!==c.fig)).slice(0,3).map(f=>FN[f])]);pool.push({t:'fig',ch:c.ch,p:'Which diagram is this?',f:c.fig,o,a:o.indexOf(FN[c.fig]),x:'See the card: '+c.q});});
+  return {items:shuffle(pool).slice(0,10),k:0,score:0,streak:0,ok:0,pick:null,gain:0,done:false,ch};
+};
+const pick=j=>{const Q=st.quiz;if(!Q||Q.pick!==null||Q.k>=Q.items.length)return;const it=Q.items[Q.k];if(j<0||j>=it.o.length)return;Q.pick=j;
+  const s=G.qs[it.ch]||(G.qs[it.ch]={ok:0,n:0});s.n++;
+  if(j===it.a){s.ok++;Q.ok++;Q.streak++;Q.gain=10+2*Math.min(Q.streak-1,5);Q.score+=Q.gain;G.best=Math.max(G.best,Q.streak);addXP(Q.gain);}else{Q.streak=0;Q.gain=0;saveG();}
+  render();};
+const next=()=>{const Q=st.quiz;if(!Q||Q.pick===null)return;Q.k++;Q.pick=null;
+  if(Q.k>=Q.items.length&&!Q.done){Q.done=true;G.rounds++;if(Q.ok===Q.items.length){Q.score+=50;addXP(50);}else saveG();}
+  render();};
+
+/* ---------- study logic ---------- */
+const deck=()=>{const ids=st.shuf&&st.order?st.order:C.map(c=>c.id);return ids.map(id=>BY[id]).filter(c=>c&&(!st.ch||c.ch===st.ch)&&(st.mode==='all'||(st.mode==='review'?prog[c.id]==='r':!prog[c.id])));};
+const mark=v=>{const d=deck();const c=d[st.i];if(!c)return;if(v==='k'&&prog[c.id]!=='k')addXP(5);prog[c.id]=v;store('pz-progress-v1',prog);const pos=deck().indexOf(c);if(pos>=0)st.i=pos+1;st.open=false;render();};
+
+/* ---------- rendering ---------- */
+const chName=n=>n+'. '+CH[n-1].t;
+const head=()=>{const i=lvl(G.xp),lo=LV[i][0],hi=LV[i+1]?LV[i+1][0]:null;
+  $('#lvnum').textContent='Level '+(i+1);$('#lvname').textContent=LV[i][1];
+  $('#xpbar').style.width=(hi?Math.min(100,(G.xp-lo)/(hi-lo)*100):100)+'%';
+  $('#xpt').textContent=hi?G.xp+' / '+hi+' XP':G.xp+' XP · top level';
+  $('#best').textContent='Best streak '+G.best;
+  $('#known').textContent=C.filter(c=>prog[c.id]==='k').length+' / '+C.length+' cards known';};
+const chips=()=>{$('#chips').innerHTML=`<button class="chip" data-act="ch" data-v="0" aria-pressed="${!st.ch}">All chapters</button>`+CH.map((c,i)=>`<button class="chip" data-act="ch" data-v="${i+1}" aria-pressed="${st.ch===i+1}">${i+1}. ${c.s}<span class="s">${starTxt(stars(i+1))}</span></button>`).join('');};
+const tl={mcq:'multiple choice',tf:'true or false',fig:'name the diagram'};
+
+const quizView=()=>{
+  if(!st.quiz||st.quiz.ch!==st.ch)st.quiz=makeRound(st.ch);
+  const Q=st.quiz,n=Q.items.length;
+  if(!n)return `<p>No questions for this chapter.</p>`;
+  if(Q.k>=n){const perf=Q.ok===n;const msg=perf?'Perfect round! +50 XP bonus.':Q.ok>=7?'Great, almost all correct.':Q.ok>=4?'Good: review the cards you missed.':'Worth reviewing this chapter with the flashcards.';
+    return `<div class="end"><div class="meta"><span>${st.ch?chName(st.ch):'All chapters'}</span><span>Round complete</span></div><p class="big">${Q.ok} / ${n}</p><p><b>${msg}</b></p><p>Round points: ${Q.score}</p><div class="acts"><button class="btn know" data-act="newround">New round <kbd>enter</kbd></button><button class="btn" data-act="view" data-v="study">Review with flashcards</button></div></div>`;}
+  const it=Q.items[Q.k],done=Q.pick!==null,ok=done&&Q.pick===it.a;
+  return `<div class="meta"><span>Question ${Q.k+1} / ${n} · ${tl[it.t]} · ch. ${it.ch}</span><span>Points <b>${Q.score}</b> · Streak <b>${Q.streak}</b></span></div><div class="qbar"><i style="width:${Q.k/n*100}%"></i></div>
+  <h2>${esc(it.p)}</h2>${it.f?`<figure>${fig(it.f)}</figure>`:''}
+  <div class="opts">${it.o.map((o,j)=>`<button class="opt ${done?(j===it.a?'good':j===Q.pick?'bad':''):''}" data-act="pick" data-v="${j}" ${done?'disabled':''}><kbd>${j+1}</kbd>${esc(o)}</button>`).join('')}</div>
+  ${done?`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct! +'+Q.gain+' XP':'Wrong'}</b>${ok?'':' · correct answer: '+esc(it.o[it.a])}${it.x?`<p>${esc(it.x)}</p>`:''}</div><div class="acts"><button class="btn know" data-act="next">${Q.k+1>=n?'See result':'Next'} <kbd>enter</kbd></button></div>`:''}`;};
+
+const studyView=()=>{
+  const d=deck();
+  const top=`<div class="row">${[['all','All'],['review','To review'],['new','Not seen yet']].map(([m,l])=>`<button class="chip" data-act="mode" data-v="${m}" aria-pressed="${st.mode===m}">${l}</button>`).join('')}<button class="chip" data-act="shuf" aria-pressed="${st.shuf}">Shuffle</button></div>`;
+  if(!d.length)return top+`<h2>No cards here.</h2><p>${st.mode==='review'?'Nothing left to review in this selection: well done.':'You have already seen every card in this selection.'}</p><div class="acts"><button class="btn know" data-act="mode" data-v="all">Show all</button></div>`;
+  if(st.i>=d.length){const k=d.filter(c=>prog[c.id]==='k').length,r=d.filter(c=>prog[c.id]==='r').length;
+    return top+`<div class="end"><p class="big">End of deck</p><p>${k} known · ${r} to review · ${d.length-k-r} skipped</p><div class="acts"><button class="btn know" data-act="restart">Start again</button><button class="btn again" data-act="mode" data-v="review">Review the missed ones</button><button class="btn" data-act="view" data-v="quiz">Test yourself with the quiz</button></div></div>`;}
+  const c=d[st.i],s=prog[c.id];
+  return top+`<div class="meta"><span>${chName(c.ch)}</span><span>${s?`<span class="badge ${s}">${s==='k'?'known':'to review'}</span> `:''}${st.i+1} / ${d.length}</span></div>
+  <h2>${c.q}</h2>
+  ${st.open?`<div class="ans">${c.a}${c.fig?`<figure>${fig(c.fig)}</figure>`:''}</div><div class="acts"><button class="btn again" data-act="mark" data-v="r">To review <kbd>1</kbd></button><button class="btn know" data-act="mark" data-v="k">I know it, +5 XP <kbd>2</kbd></button></div>`:`<div class="acts"><button class="btn know" data-act="show">Show answer <kbd>space</kbd></button></div>`}
+  <div class="nav"><button class="btn ghost" data-act="prev">← Previous</button><button class="btn ghost" data-act="skip">Skip →</button></div>`;};
+
+const mapView=()=>`<div class="map">${CH.map((c,i)=>{const n=i+1,cs=C.filter(x=>x.ch===n),k=cs.filter(x=>prog[x.id]==='k').length,q=G.qs[n]||{ok:0,n:0};
+  return `<div class="tile"><span class="cap">Chapter ${n}</span><h3>${c.t}</h3><span class="s">${starTxt(stars(n))}</span><span class="cap">Cards known ${k} / ${cs.length}</span><div class="pb"><i style="width:${k/cs.length*100}%"></i></div><span class="cap">Quiz: ${q.ok} correct of ${q.n}${q.n?' ('+Math.round(q.ok/q.n*100)+' %)':''}</span><div class="acts"><button class="btn" data-act="go" data-v="${n}" data-w="study">Study</button><button class="btn know" data-act="go" data-v="${n}" data-w="quiz">Quiz</button></div></div>`;}).join('')}</div><p class="cap">Stars: 60 % from the cards you know, 40 % from quiz accuracy (after at least 5 answers). Three stars = chapter mastered.</p>`;
+
+const render=()=>{head();chips();
+  ['quiz','study','map'].forEach(v=>$('#t'+v[0].toUpperCase()+v.slice(1)).setAttribute('aria-pressed',st.view===v));
+  $('#stage').innerHTML=st.view==='quiz'?quizView():st.view==='study'?studyView():mapView();
+  document.querySelectorAll('#all details').forEach(e=>{const s=prog[e.dataset.id];e.querySelector('.st').textContent=s==='k'?'known':s==='r'?'to review':'';});
+  $('#reset').textContent=st.armed?'Sure? Click again to erase everything':'Reset progress';};
+
+const buildList=()=>{$('#all').innerHTML=CH.map((ch,i)=>`<h3>${i+1}. ${ch.t}</h3>`+C.filter(c=>c.ch===i+1).map(c=>`<details data-id="${c.id}"><summary>${c.q}<span class="st"></span></summary><div class="ans">${c.a}${c.fig?`<figure>${fig(c.fig)}</figure>`:''}</div></details>`).join('')).join('');};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+  if(a!=='reset')st.armed=false;
+  if(a==='view'){st.view=v;st.open=false;}
+  else if(a==='ch'){st.ch=+v;st.i=0;st.open=false;if(st.view==='map')st.view='study';}
+  else if(a==='go'){st.ch=+v;st.view=b.dataset.w;st.i=0;st.open=false;st.quiz=null;}
+  else if(a==='mode'){st.mode=v;st.i=0;st.open=false;}
+  else if(a==='shuf'){st.shuf=!st.shuf;st.order=st.shuf?shuffle(C.map(c=>c.id)):null;st.i=0;st.open=false;}
+  else if(a==='show')st.open=true;
+  else if(a==='mark')return mark(v);
+  else if(a==='prev'){st.i=Math.max(0,st.i-1);st.open=false;}
+  else if(a==='skip'){st.i++;st.open=false;}
+  else if(a==='restart'){st.i=0;st.open=false;}
+  else if(a==='pick')return pick(+v);
+  else if(a==='next')return next();
+  else if(a==='newround')st.quiz=makeRound(st.ch);
+  else if(a==='reset'){if(!st.armed){st.armed=true;}else{st.armed=false;prog={};G={xp:0,best:0,qs:{},rounds:0};store('pz-progress-v1',prog);saveG();st.quiz=null;st.i=0;toast('Progress reset');}}
+  render();
+  if(['view','go','next','newround','mark','skip','prev'].includes(a)&&$('#stage').getBoundingClientRect().top<0)$('#stage').scrollIntoView({block:'start'});
+});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;const onBtn=tg==='BUTTON'||tg==='SUMMARY';
+  if(st.view==='quiz'&&st.quiz){const Q=st.quiz;
+    if(/^[1-4]$/.test(e.key)&&Q.pick===null&&Q.k<Q.items.length){pick(+e.key-1);e.preventDefault();}
+    else if((e.key==='Enter'||e.key===' ')&&!onBtn){if(Q.k>=Q.items.length){st.quiz=makeRound(st.ch);render();}else next();e.preventDefault();}}
+  else if(st.view==='study'){
+    if((e.key===' '||e.key==='Enter')&&!onBtn&&!st.open){st.open=true;render();e.preventDefault();}
+    else if(e.key==='1'&&st.open)mark('r');else if(e.key==='2'&&st.open)mark('k');
+    else if(e.key==='ArrowRight'){st.i++;st.open=false;render();}
+    else if(e.key==='ArrowLeft'){st.i=Math.max(0,st.i-1);st.open=false;render();}}
+});
+const strip=s=>{const d=document.createElement('div');d.innerHTML=s;return d.textContent.trim();};
+addEventListener('claude:export',e=>e.detail.setRows('#all',C.map(c=>({Chapter:CH[c.ch-1].t,Question:c.q,Answer:strip(c.a),Status:prog[c.id]==='k'?'known':prog[c.id]==='r'?'to review':''}))));
+
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({view:st.view,ch:st.ch,mode:st.mode,shuf:st.shuf,i:st.i,open:st.open,order:st.order,quiz:st.quiz}));
+const start=d=>{if(d&&typeof d==='object')['view','ch','mode','shuf','i','open','order','quiz'].forEach(k=>{if(k in d)st[k]=d[k];});buildList();render();};
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
