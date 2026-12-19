@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pellizzari flashcards</title>
-<meta name="claude:search" content="A study game for steel heat treatment and surface engineering: quick quizzes (multiple choice, true or false, recognise the diagram) that award points, streaks and levels, plus flashcards with explanations and drawn diagrams. Covers the Fe–C system, martensite, hardening, tempering, tool-steel heat treatment, precipitation hardening, carburizing and nitriding. Looks like a quiz app with a blue header, level bar and chapter stars.">
+<meta name="claude:search" content="A study game for steel heat treatment and surface engineering: quick quizzes (multiple choice, true or false, recognise the diagram), a click-the-point diagram game and a TTT heat-treatment simulator that award points, streaks and levels, plus flashcards with explanations and drawn diagrams. Covers the Fe–C system, martensite, hardening, tempering, tool-steel heat treatment, precipitation hardening, carburizing and nitriding. Looks like a quiz app with a blue header, level bar and chapter stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -102,6 +102,10 @@ summary .st{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px}
 details .ans{border:0;padding-top:4px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-weight:700;opacity:0;pointer-events:none;transition:.25s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.nolab svg text:not(.tk):not(.axl){display:none}
+.hit svg{cursor:crosshair}
+label{display:block;font-weight:600;margin-top:12px}
+input[type=range]{width:100%;max-width:580px;min-height:44px;accent-color:var(--blue);font-size:16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -125,6 +129,7 @@ details .ans{border:0;padding-top:4px}
 <nav class="wrap tabs" aria-label="Mode">
   <button class="tab" data-act="view" data-v="quiz" id="tQuiz">Quiz</button>
   <button class="tab" data-act="view" data-v="study" id="tStudy">Flashcards</button>
+  <button class="tab" data-act="view" data-v="diag" id="tDiag">Diagrams</button>
   <button class="tab" data-act="view" data-v="map" id="tMap">Chapters</button>
 </nav>
 <div class="wrap"><div class="chips" id="chips"></div></div>
@@ -158,11 +163,12 @@ const P=(o,draw)=>{
   const lx=o.logx,x0=lx?Math.log10(o.x[0]):o.x[0],x1=lx?Math.log10(o.x[1]):o.x[1];
   const sx=v=>L+(R-L)*((lx?Math.log10(v):v)-x0)/(x1-x0);
   const sy=v=>B-(B-T)*(v-o.y[0])/(o.y[1]-o.y[0]);
+  if(CUR)MAPS[CUR]={sx,sy};
   const curve=(f,a,b,n=90)=>{let d='';for(let i=0;i<=n;i++){const u=i/n;const x=lx?10**(Math.log10(a)+(Math.log10(b)-Math.log10(a))*u):a+(b-a)*u;d+=(i?'L':'M')+sx(x).toFixed(1)+' '+sy(f(x)).toFixed(1);}return d;};
   const pts=a=>a.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('');
   let s=`<path class="ax" d="M${L} ${T}V${B}H${R}"/>`;
-  s+=t((L+R)/2,H-8,o.xl,'','middle');
-  s+=`<text transform="translate(16 ${(T+B)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+  s+=t((L+R)/2,H-8,o.xl,'axl','middle');
+  s+=`<text class="axl" transform="translate(16 ${(T+B)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
   (o.xt||[]).forEach(q=>{const [v,l]=Array.isArray(q)?q:[q,q];s+=t(sx(v),B+16,l,'tk','middle');});
   (o.yt||[]).forEach(v=>{s+=t(L-6,sy(v)+4,v,'tk','end');});
   return sv(s+draw({sx,sy,curve,pts}));
@@ -189,8 +195,8 @@ rate:()=>P({x:[0,1],y:[0,1.12],xl:'Undercooling ΔT →',yl:'Relative value'},({
   return p(curve(x=>x,0,1),'c3')+p(curve(x=>Math.exp(-4*x),0,1),'c1')+p(curve(x=>x*Math.exp(-4*x)/m,0,1),'c2')+t(sx(0.7),sy(0.8),'driving force')+t(sx(0.56),sy(0.2),'atomic mobility','b')+t(sx(0.27),sy(1.05),'rate: maximum = nose','h');}),
 feC:()=>feC(),feCh:()=>feC({hult:true}),feCa:()=>feC({ann:true}),
 ttt:()=>P({x:[0.1,1e5],logx:true,y:[0,800],xl:'Time (s, log scale)',yl:'Temperature (°C)',xt:[[0.1,'0.1'],[1,'1'],[10,'10'],[100,'100'],[1000,'10³'],[1e4,'10⁴'],[1e5,'10⁵']],yt:[0,200,400,600,727]},({sx,sy,pts})=>
-  p(pts([[1e5,720],[1e3,700],[60,670],[8,620],[2,580],[1,540],[1.5,480],[4,420],[15,360],[60,300],[200,250],[600,220]]),'c1')+
-  p(pts([[2e4,700],[600,670],[90,620],[20,580],[10,540],[15,480],[40,420],[150,360],[700,300],[3000,250],[1e4,220]]),'c1')+
+  p(pts(TS),'c1')+
+  p(pts(TF),'c1')+
   p(pts([[0.1,727],[1e5,727]]),'c3')+p(pts([[0.1,220],[1e5,220]]),'c2')+
   t(sx(0.13),sy(232),'Ms','h')+t(sx(0.3),sy(450),'γ')+t(sx(1)-8,sy(536),'nose','h','end')+t(sx(2500),sy(640),'pearlite')+t(sx(2000),sy(330),'bainite')+t(sx(10),sy(110),'martensite','','middle')+t(sx(30),sy(330),'start','b','end')+t(sx(1.2e4),sy(255),'finish','b')),
 jma:()=>P({x:[0.01,100],logx:true,y:[0,1],xl:'Time (log scale)',yl:'Fraction transformed f',yt:[0,0.5,1]},({sx,sy,curve})=>
@@ -272,7 +278,7 @@ layers:()=>{let s=t(20,14,'surface','tk')+`<rect x="20" y="20" width="360" heigh
   return sv(s+t(30,37,'compound layer ε / γ′ · few–20 µm')+t(30,72,'diffusion zone · 0.1–0.5 mm')+t(30,94,'N in solid solution + fine nitrides (Cr, Al, Mo, V)','tk')+t(30,170,'core · tempered martensite (Q&T)')+t(30,191,'tempered above the nitriding temperature','tk'),214);}
 };
 const FN={barrier:'Free energy vs reaction coordinate',rate:'Driving force × mobility → C-curve nose',feC:'Fe–Fe₃C diagram (steel side)',ttt:'TTT diagram of a eutectoid steel',jma:'JMA transformation kinetics',bainite:'Upper vs lower bainite',incomplete:'T₀′ and the incomplete bainite reaction',km:'Koistinen–Marburger curve',bain:'Bain correspondence',hyst:'In–Tl vs Fe–Ni hysteresis',sasi:'Stress-assisted vs strain-induced martensite',superel:'Pseudoelastic loop',msC:'Ms vs carbon content',lathplate:'Lath vs plate martensite',hardC:'Martensite hardness vs %C',stages:'Stages of tempering',tcurve:'Tempering curves and secondary hardening',tough:'Toughness vs tempering T (TME, TE)',ageDiag:'Solution treatment + ageing on Al–Cu diagram',ageCurves:'Ageing curves at two temperatures',loops:'Cutting vs Orowan bypass',cutOro:'Peak strength: cutting → Orowan',ostwald:'Ostwald ripening',hertz:'Hertzian sub-surface shear vs case strength',smap:'Surface treatments: hardness vs depth',cprof:'Carburizing carbon profiles vs time',routes:'Carburizing quench routes',carbHV:'Carburized microhardness profile',lehrer:'Lehrer diagram',layers:'Structure of a nitrided layer'};
-const FC={};const fig=n=>FC[n]||(FC[n]=F[n]());
+const FC={},MAPS={};let CUR=null;const fig=n=>{if(!FC[n]){CUR=n;FC[n]=F[n]();CUR=null;}return FC[n];};
 
 /* ---------- flashcards ---------- */
 const RAW=[
@@ -463,7 +469,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let prog=load('pz-progress-v1',{});
 let G=Object.assign({xp:0,best:0,qs:{},rounds:0},load('pz-game-v1',{}));
 const saveG=()=>store('pz-game-v1',G);
-const st={view:'quiz',ch:0,mode:'all',shuf:false,i:0,open:false,order:null,quiz:null,armed:false};
+const st={view:'quiz',ch:0,mode:'all',shuf:false,i:0,open:false,order:null,quiz:null,armed:false,dg:'pt',htm:'game',fp:null,ht:null,sim:{T:420,lt:1.5}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -536,15 +542,96 @@ const mapView=()=>`<div class="map">${CH.map((c,i)=>{const n=i+1,cs=C.filter(x=>
   return `<div class="tile"><span class="cap">Chapter ${n}</span><h3>${c.t}</h3><span class="s">${starTxt(stars(n))}</span><span class="cap">Cards known ${k} / ${cs.length}</span><div class="pb"><i style="width:${k/cs.length*100}%"></i></div><span class="cap">Quiz: ${q.ok} correct of ${q.n}${q.n?' ('+Math.round(q.ok/q.n*100)+' %)':''}</span><div class="acts"><button class="btn" data-act="go" data-v="${n}" data-w="study">Study</button><button class="btn know" data-act="go" data-v="${n}" data-w="quiz">Quiz</button></div></div>`;}).join('')}</div><p class="cap">Stars: 60 % from the cards you know, 40 % from quiz accuracy (after at least 5 answers). Three stars = chapter mastered.</p>`;
 
 const render=()=>{head();chips();
-  ['quiz','study','map'].forEach(v=>$('#t'+v[0].toUpperCase()+v.slice(1)).setAttribute('aria-pressed',st.view===v));
-  $('#stage').innerHTML=st.view==='quiz'?quizView():st.view==='study'?studyView():mapView();
+  ['quiz','study','diag','map'].forEach(v=>$('#t'+v[0].toUpperCase()+v.slice(1)).setAttribute('aria-pressed',st.view===v));
+  $('#stage').innerHTML=st.view==='quiz'?quizView():st.view==='study'?studyView():st.view==='diag'?diagView():mapView();
   document.querySelectorAll('#all details').forEach(e=>{const s=prog[e.dataset.id];e.querySelector('.st').textContent=s==='k'?'known':s==='r'?'to review':'';});
   $('#reset').textContent=st.armed?'Sure? Click again to erase everything':'Reset progress';};
 
 const buildList=()=>{$('#all').innerHTML=CH.map((ch,i)=>`<h3>${i+1}. ${ch.t}</h3>`+C.filter(c=>c.ch===i+1).map(c=>`<details data-id="${c.id}"><summary>${c.q}<span class="st"></span></summary><div class="ans">${c.a}${c.fig?`<figure>${fig(c.fig)}</figure>`:''}</div></details>`).join('')).join('');};
 
+/* ---------- diagram games ---------- */
+const ov=(s,x)=>s.replace(/<\/svg>$/,x+'</svg>');
+const FCH={};C.forEach(c=>{if(c.fig)FCH[c.fig]=c.ch;});
+const PT=[
+['feC','Click the eutectoid point.',0.77,727,'Eutectoid: 727 °C and 0.77 %C (γ → α + Fe₃C).'],
+['feC','Click the maximum carbon solubility in austenite.',2.11,1148,'2.11 %C at the eutectic temperature, 1148 °C.'],
+['ttt','Click the nose of the transformation-start curve.',1,540,'Shortest incubation time, ≈1 s at ≈540 °C: the maximum of driving force × mobility.'],
+['ttt','Click where the transformation starts at 300 °C.',60,300,'At 300 °C (lower bainite) the start curve is at ≈60 s.'],
+['km','Click the point of 90 % martensite.',209,0.9,'f = 0.9 when Ms − T = ln 10 / 0.011 ≈ 209 °C.'],
+['km','Click the point of 50 % martensite.',63,0.5,'f = 0.5 when Ms − T = ln 2 / 0.011 ≈ 63 °C.'],
+['msC','Click where Ms falls to room temperature.',1.227,20,'Beyond this carbon content Ms is below room temperature: lots of retained austenite.'],
+['hardC','Click where retained austenite starts lowering the as-quenched hardness.',0.7,61.7,'Above ≈0.7 %C the measured hardness flattens and drops because of retained austenite.'],
+['tcurve','Click the secondary-hardening peak.',540,877,'≈500–550 °C: fine alloy carbides (Mo₂C, V₄C₃, W and Cr carbides) replace cementite.'],
+['tough','Click the toughness minimum caused by tempered martensite embrittlement.',315,10.4,'TME, 260–370 °C: cementite films at lath boundaries.'],
+['ageCurves','Click the peak hardness at the lower ageing temperature T₁.',80,1.0,'Lower T: higher supersaturation, slower diffusion → later but higher peak.'],
+['ageCurves','Click the peak hardness at the higher ageing temperature T₂.',4,0.77,'Higher T: faster diffusion, lower supersaturation → earlier but lower peak.'],
+['cutOro','Click the condition of maximum strength.',0.306,0.719,'Peak strength = transition from particle cutting to Orowan bypass.'],
+['hertz','Click the maximum of the applied shear stress.',0.78,0.3,'τmax ≈ 0.3 p₀ at ≈0.78 a, below the surface.'],
+['carbHV','Click the effective case depth on the hardness profile.',1.025,550,'Effective case depth = depth where hardness falls to 550 HV.'],
+['incomplete','At 450 °C, click the austenite carbon content where bainite stops.',0.308,450,'The reaction stops when austenite reaches the T₀′ curve, before Ae3′.'],
+['hyst','Click where Fe–Ni martensite reverts to austenite on heating.',420,0.5,'Fe–Ni reverts far above Ms (As ≈ 390 °C): very large hysteresis.'],
+['lehrer','Click the Fe–N eutectoid point (α / γ′ / γ).',0.15,590,'≈590 °C: nitriding is done below it, in the ferritic field.'],
+['ageDiag','Click where the 4 %Cu alloy crosses the solvus.',4,471,'Above the solvus the alloy is single-phase α: solution-treat there.'],
+['superel','Click the start of the stress-induced transformation on loading.',1,420,'At the start of the plateau austenite transforms to stress-induced martensite.'],
+['sasi','Click Msσ.',0.476,0.552,'Msσ: the stress-assisted line meets the austenite yield stress; above it martensite is strain-induced.']
+];
+const makeFP=ch=>{let ids=PT.map((x,i)=>i).filter(i=>!ch||FCH[PT[i][0]]===ch);if(!ids.length)ids=PT.map((x,i)=>i);return {items:shuffle(ids).slice(0,8),k:0,score:0,pts:null,gain:0,d:0,done:false,ch};};
+const fpClick=(x,y)=>{const Q=st.fp;if(!Q||Q.pts||Q.k>=Q.items.length)return;const it=PT[Q.items[Q.k]];fig(it[0]);const m=MAPS[it[0]];
+  const d=Math.hypot(m.sx(it[2])-x,m.sy(it[3])-y);Q.pts=[x,y];Q.d=d;const g=d<=10?10:d<=20?6:d<=32?2:0;Q.gain=g;Q.score+=g;
+  const c=FCH[it[0]]||1,s=G.qs[c]||(G.qs[c]={ok:0,n:0});s.n++;if(g>=6)s.ok++;if(g)addXP(g);else saveG();render();};
+const fpView=()=>{
+  if(!st.fp||st.fp.ch!==st.ch)st.fp=makeFP(st.ch);
+  const Q=st.fp,n=Q.items.length;
+  if(Q.k>=n)return `<div class="end"><p class="big">${Q.score} pts</p><p><b>${Q.score>=n*8?'Sharp eyes: you read diagrams like a pro.':Q.score>=n*5?'Good reading, a few points off.':'Keep practising: open the flashcards for these diagrams.'}</b></p><div class="acts"><button class="btn know" data-act="fpnew">New round <kbd>enter</kbd></button></div></div>`;
+  const it=PT[Q.items[Q.k]],b=fig(it[0]),m=MAPS[it[0]];let s=b,fb='';
+  if(Q.pts){const tx=m.sx(it[2]),ty=m.sy(it[3]);s=ov(b,`<line x1="${Q.pts[0]}" y1="${Q.pts[1]}" x2="${tx}" y2="${ty}" class="c3"/><circle cx="${tx}" cy="${ty}" r="9" fill="none" stroke="var(--ok)" stroke-width="3"/><circle cx="${Q.pts[0]}" cy="${Q.pts[1]}" r="5" class="pt"/>`);
+    const g=Q.gain;fb=`<div class="fb ${g>=6?'ok':'no'}"><b>${g===10?'Bullseye! +10 XP':g===6?'Close! +6 XP':g===2?'Near: +2 XP':'Missed'}</b> · green ring = correct point<p>${it[4]}</p></div><div class="acts"><button class="btn know" data-act="fpnext">${Q.k+1>=n?'See result':'Next'} <kbd>enter</kbd></button></div>`;}
+  return `<div class="meta"><span>Point ${Q.k+1} / ${n} · ch. ${FCH[it[0]]}</span><span>Points <b>${Q.score}</b></span></div><div class="qbar"><i style="width:${Q.k/n*100}%"></i></div><h2>${it[1]}</h2><figure id="fpfig" class="${Q.pts?'':'nolab hit'}">${s}</figure>${Q.pts?fb:'<p class="cap">Click on the diagram. Labels appear after you answer.</p>'}`;};
+
+const TS=[[1e5,720],[1e3,700],[60,670],[8,620],[2,580],[1,540],[1.5,480],[4,420],[15,360],[60,300],[200,250],[600,220]];
+const TF=[[2e4,700],[600,670],[90,620],[20,580],[10,540],[15,480],[40,420],[150,360],[700,300],[3000,250],[1e4,220]];
+const tAt=(a,T)=>{for(let i=0;i<a.length-1;i++){const [t1,T1]=a[i],[t2,T2]=a[i+1];if(T<=T1&&T>=T2){const u=(T1-T)/(T1-T2);return 10**(Math.log10(t1)+u*(Math.log10(t2)-Math.log10(t1)));}}return null;};
+const nice=x=>{const v=x<1?Math.round(x*10)/10:Number(x.toPrecision(2));return Math.max(0.1,v);};
+const fmt=x=>{const v=nice(x);return v>=120?v.toLocaleString('en')+' s (≈'+Math.round(v/60).toLocaleString('en')+' min)':v+' s';};
+const prod=T=>T>=650?'coarse pearlite':T>=500?'fine pearlite':T>=350?'upper bainite':'lower bainite';
+const WHY={'coarse pearlite':'Small undercooling: few nuclei and fast diffusion give a coarse interlamellar spacing and low hardness.','fine pearlite':'Near the nose the undercooling is larger: finer spacing, higher hardness.','upper bainite':'≈350–450 °C: ferrite laths with cementite between the laths.','lower bainite':'≈250–350 °C: plates with very fine carbides inside, better strength and toughness.'};
+const predict=(T,t)=>{
+  if(T<220)return {r:'martensite + retained austenite',why:T+' °C is below Ms (≈220 °C): martensite forms athermally on reaching it, so holding gives no pearlite or bainite in this diagram.'};
+  const ts=tAt(TS,T),tf=tAt(TF,T),P=prod(T);
+  if(t<ts)return {r:'martensite + retained austenite',why:'At '+T+' °C the transformation starts after ≈'+fmt(ts)+'. After '+fmt(t)+' nothing has formed, so the austenite becomes martensite (+ some retained austenite) on the final quench.'};
+  if(t<tf)return {r:P+' + martensite',why:'The transformation starts at ≈'+fmt(ts)+' but finishes only at ≈'+fmt(tf)+': part '+P+', and the remaining austenite becomes martensite on the final quench.'};
+  return {r:P,why:'Complete after ≈'+fmt(tf)+' → 100 % '+P+'. '+WHY[P]};};
+const BASE=['coarse pearlite','fine pearlite','upper bainite','lower bainite','martensite + retained austenite'];
+const makeHT=()=>{const Ts=[700,680,600,560,420,380,300,260,150];const items=[];
+  for(let i=0;i<8;i++){const T=Ts[Math.floor(Math.random()*Ts.length)];let t;
+    if(T<220)t=10;else{const ts=tAt(TS,T),tf=tAt(TF,T),k=Math.floor(Math.random()*3);t=nice(k===0?ts/4:k===1?Math.sqrt(ts*tf):tf*3);}
+    const p=predict(T,t),o=BASE.concat([(T<220?'lower bainite':prod(T))+' + martensite']);items.push({T,t,r:p.r,why:p.why,o,a:o.indexOf(p.r)});}
+  return {items,k:0,score:0,streak:0,ok:0,pick:null,gain:0,done:false};};
+const simSvg=(T,t)=>{const b=fig('ttt'),m=MAPS.ttt,x0=m.sx(0.1)+3,x1=m.sx(Math.min(Math.max(t,0.1),1e5)),y=m.sy(T);
+  return ov(b,`<path d="M${x0} ${m.sy(790)}V${y}H${x1}V${m.sy(0)}" fill="none" stroke="var(--ok)" stroke-width="3"/><circle cx="${x1}" cy="${y}" r="5.5" fill="var(--ok)"/>`);};
+const htPick=j=>{const Q=st.ht;if(!Q||Q.pick!==null||Q.k>=Q.items.length)return;const it=Q.items[Q.k];if(j<0||j>=it.o.length)return;Q.pick=j;
+  const s=G.qs[1]||(G.qs[1]={ok:0,n:0});s.n++;
+  if(j===it.a){s.ok++;Q.ok++;Q.streak++;Q.gain=10+2*Math.min(Q.streak-1,5);Q.score+=Q.gain;G.best=Math.max(G.best,Q.streak);addXP(Q.gain);}else{Q.streak=0;Q.gain=0;saveG();}render();};
+const htNext=()=>{const Q=st.ht;if(!Q||Q.pick===null)return;Q.k++;Q.pick=null;if(Q.k>=Q.items.length&&!Q.done){Q.done=true;if(Q.ok===Q.items.length){Q.score+=50;addXP(50);}}render();};
+const htView=()=>{
+  const sub=`<div class="row">${[['game','Challenge'],['explore','Explore freely']].map(([m,l])=>`<button class="chip" data-act="htm" data-v="${m}" aria-pressed="${st.htm===m}">${l}</button>`).join('')}</div>`;
+  if(st.htm==='explore'){const S=st.sim,p=predict(S.T,10**S.lt);
+    return sub+`<h2>Design an isothermal treatment</h2><p class="cap">Eutectoid steel, schematic TTT. Austenitize, quench to the hold temperature, hold, then quench to room temperature.</p><label for="simT">Hold temperature: <b id="simTv">${S.T} °C</b></label><input type="range" id="simT" min="100" max="700" step="10" value="${S.T}"><label for="simt">Hold time: <b id="simtv">${fmt(10**S.lt)}</b></label><input type="range" id="simt" min="-1" max="5" step="0.1" value="${S.lt}"><figure id="simfig">${simSvg(S.T,10**S.lt)}</figure><div class="fb ok" id="simres"><b>${p.r}</b><p>${p.why}</p></div>`;}
+  if(!st.ht)st.ht=makeHT();
+  const Q=st.ht,n=Q.items.length;
+  if(Q.k>=n)return sub+`<div class="end"><p class="big">${Q.ok} / ${n}</p><p><b>${Q.ok===n?'Perfect heat treater! +50 XP bonus.':Q.ok>=6?'Great: you read the TTT well.':'Try Explore freely to see how T and time change the result.'}</b></p><p>Round points: ${Q.score}</p><div class="acts"><button class="btn know" data-act="htnew">New round <kbd>enter</kbd></button><button class="btn" data-act="htm" data-v="explore">Explore freely</button></div></div>`;
+  const it=Q.items[Q.k],done=Q.pick!==null,ok=done&&Q.pick===it.a;
+  return sub+`<div class="meta"><span>Treatment ${Q.k+1} / ${n} · ch. 1 · eutectoid steel</span><span>Points <b>${Q.score}</b> · Streak <b>${Q.streak}</b></span></div><div class="qbar"><i style="width:${Q.k/n*100}%"></i></div>
+  <h2>Quench to ${it.T} °C, hold ${fmt(it.t)}, then quench to room temperature. What do you get?</h2><figure class="${done?'':'nolab'}">${simSvg(it.T,it.t)}</figure>
+  <div class="opts">${it.o.map((o,j)=>`<button class="opt ${done?(j===it.a?'good':j===Q.pick?'bad':''):''}" data-act="htpick" data-v="${j}" ${done?'disabled':''}><kbd>${j+1}</kbd>${o}</button>`).join('')}</div>
+  ${done?`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Correct! +'+Q.gain+' XP':'Wrong'}</b>${ok?'':' · correct answer: '+it.r}<p>${it.why}</p></div><div class="acts"><button class="btn know" data-act="htnext">${Q.k+1>=n?'See result':'Next'} <kbd>enter</kbd></button></div>`:''}`;};
+const diagView=()=>`<div class="row">${[['pt','Find the point'],['ht','Heat-treatment simulator']].map(([m,l])=>`<button class="chip" data-act="dg" data-v="${m}" aria-pressed="${st.dg===m}">${l}</button>`).join('')}</div>`+(st.dg==='pt'?fpView():htView());
+const updSim=()=>{const S=st.sim,t=10**S.lt,p=predict(S.T,t);$('#simTv').textContent=S.T+' °C';$('#simtv').textContent=fmt(t);$('#simfig').innerHTML=simSvg(S.T,t);const r=$('#simres');r.innerHTML='<b></b><p></p>';r.querySelector('b').textContent=p.r;r.querySelector('p').textContent=p.why;};
+document.addEventListener('input',e=>{if(e.target.id==='simT'){st.sim.T=+e.target.value;updSim();}else if(e.target.id==='simt'){st.sim.lt=+e.target.value;updSim();}});
+
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+document.addEventListener('click',e=>{const hs=e.target.closest('#fpfig.hit svg');if(hs){const q=hs.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const r=q.matrixTransform(hs.getScreenCTM().inverse());return fpClick(r.x,r.y);}
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
   if(a!=='reset')st.armed=false;
   if(a==='view'){st.view=v;st.open=false;}
   else if(a==='ch'){st.ch=+v;st.i=0;st.open=false;if(st.view==='map')st.view='study';}
@@ -559,12 +646,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='pick')return pick(+v);
   else if(a==='next')return next();
   else if(a==='newround')st.quiz=makeRound(st.ch);
-  else if(a==='reset'){if(!st.armed){st.armed=true;}else{st.armed=false;prog={};G={xp:0,best:0,qs:{},rounds:0};store('pz-progress-v1',prog);saveG();st.quiz=null;st.i=0;toast('Progress reset');}}
+  else if(a==='dg')st.dg=v;
+  else if(a==='htm'){st.htm=v;if(v==='game'&&st.ht&&st.ht.k>=st.ht.items.length)st.ht=null;}
+  else if(a==='fpnext'){if(st.fp){st.fp.k++;st.fp.pts=null;}}
+  else if(a==='fpnew')st.fp=makeFP(st.ch);
+  else if(a==='htpick')return htPick(+v);
+  else if(a==='htnext')return htNext();
+  else if(a==='htnew')st.ht=makeHT();
+  else if(a==='reset'){if(!st.armed){st.armed=true;}else{st.armed=false;prog={};G={xp:0,best:0,qs:{},rounds:0};store('pz-progress-v1',prog);saveG();st.quiz=null;st.fp=null;st.ht=null;st.i=0;toast('Progress reset');}}
   render();
-  if(['view','go','next','newround','mark','skip','prev'].includes(a)&&$('#stage').getBoundingClientRect().top<0)$('#stage').scrollIntoView({block:'start'});
+  if(['view','go','next','newround','mark','skip','prev','fpnext','fpnew','htnext','htnew'].includes(a)&&$('#stage').getBoundingClientRect().top<0)$('#stage').scrollIntoView({block:'start'});
 });
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;const onBtn=tg==='BUTTON'||tg==='SUMMARY';
-  if(st.view==='quiz'&&st.quiz){const Q=st.quiz;
+  if(st.view==='diag'){const ent=(e.key==='Enter'||e.key===' ')&&!onBtn;
+    if(st.dg==='pt'&&st.fp&&ent){const Q=st.fp;if(Q.k>=Q.items.length){st.fp=makeFP(st.ch);render();}else if(Q.pts){Q.k++;Q.pts=null;render();}e.preventDefault();}
+    else if(st.dg==='ht'&&st.htm==='game'&&st.ht){const Q=st.ht;if(/^[1-6]$/.test(e.key)&&Q.pick===null&&Q.k<Q.items.length){htPick(+e.key-1);e.preventDefault();}else if(ent){if(Q.k>=Q.items.length){st.ht=makeHT();render();}else htNext();e.preventDefault();}}}
+  else if(st.view==='quiz'&&st.quiz){const Q=st.quiz;
     if(/^[1-4]$/.test(e.key)&&Q.pick===null&&Q.k<Q.items.length){pick(+e.key-1);e.preventDefault();}
     else if((e.key==='Enter'||e.key===' ')&&!onBtn){if(Q.k>=Q.items.length){st.quiz=makeRound(st.ch);render();}else next();e.preventDefault();}}
   else if(st.view==='study'){
@@ -577,8 +674,8 @@ const strip=s=>{const d=document.createElement('div');d.innerHTML=s;return d.tex
 addEventListener('claude:export',e=>e.detail.setRows('#all',C.map(c=>({Chapter:CH[c.ch-1].t,Question:c.q,Answer:strip(c.a),Status:prog[c.id]==='k'?'known':prog[c.id]==='r'?'to review':''}))));
 
 const h=window.claude?.hot;
-h?.snapshot?.(()=>({view:st.view,ch:st.ch,mode:st.mode,shuf:st.shuf,i:st.i,open:st.open,order:st.order,quiz:st.quiz}));
-const start=d=>{if(d&&typeof d==='object')['view','ch','mode','shuf','i','open','order','quiz'].forEach(k=>{if(k in d)st[k]=d[k];});buildList();render();};
+h?.snapshot?.(()=>({view:st.view,ch:st.ch,mode:st.mode,shuf:st.shuf,i:st.i,open:st.open,order:st.order,quiz:st.quiz,dg:st.dg,htm:st.htm,fp:st.fp,ht:st.ht,sim:st.sim}));
+const start=d=>{if(d&&typeof d==='object')['view','ch','mode','shuf','i','open','order','quiz','dg','htm','fp','ht','sim'].forEach(k=>{if(k in d)st[k]=d[k];});buildList();render();};
 h?.ready?h.ready(start):start(h?.data??{});
 }
 </script>
